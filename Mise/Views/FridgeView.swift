@@ -555,6 +555,7 @@ private struct FridgeItemEditor: View {
                     ForEach(FoodPlace.allCases) { Text($0.label).tag($0) }
                 }
                 DatePicker("Bought", selection: $item.addedAt, in: ...Date.now, displayedComponents: .date)
+                MatchKeyLink(name: item.name, brand: item.brand)
             }
             Section {
                 Picker("Freshness", selection: Binding(get: { item.expiry }, set: { item.setExpiry($0) })) {

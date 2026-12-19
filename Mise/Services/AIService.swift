@@ -51,6 +51,7 @@ struct AIRecipe: Decodable {
         var name: String
         var amount: String
         var amount_stated: Bool
+        var key: String
         var kcal: Double, protein_g: Double, fiber_g: Double, sugar_g: Double, sodium_mg: Double, potassium_mg: Double
         var nutrients: Nutrients {
             Nutrients(kcal: kcal, protein: protein_g, fiber: fiber_g, sugar: sugar_g, sodium: sodium_mg, potassium: potassium_mg)
@@ -274,7 +275,9 @@ private enum Prompts {
     whole recipe (e.g. "2 tbsp", "450 ml", "6-7 cloves"; "to taste" only for salt and pepper). name is a short plain ingredient \
     name without the amount or emoji. servings is how many servings the recipe makes; if not stated, estimate it from the amounts \
     and set servings_stated to false. steps are short imperative sentences in cooking order, written from the evidence (no step \
-    numbers, no emoji; keep times and temperatures). name is a short dish name without emoji or hashtags. For each ingredient give \
+    numbers, no emoji; keep times and temperatures). key is the plain shopping-list name used to match the ingredient against \
+    my kitchen: lowercase, singular, no brand, amount, percentage or preparation (e.g. "5% beef mince" → "ground beef", "mild \
+    cheddar, grated" → "cheddar cheese", "spring onions" → "scallion", "extra virgin olive oil" → "olive oil"). name is a short dish name without emoji or hashtags. For each ingredient give \
     nutrition for its whole amount using USDA values. \(units) notes is one short sentence on what you had to guess, or an empty \
     string. Ignore song lyrics, sponsorships, hashtags and calls to follow. If the evidence is not a recipe or names fewer than \
     two ingredients, set is_recipe to false and leave the other fields empty.
@@ -357,10 +360,10 @@ extension Schemas {
                 "items": [
                     "type": "object",
                     "properties": [
-                        "name": string, "amount": string, "amount_stated": ["type": "boolean"], "kcal": number, "protein_g": number,
-                        "fiber_g": number, "sugar_g": number, "sodium_mg": number, "potassium_mg": number,
+                        "name": string, "amount": string, "amount_stated": ["type": "boolean"], "key": string, "kcal": number,
+                        "protein_g": number, "fiber_g": number, "sugar_g": number, "sodium_mg": number, "potassium_mg": number,
                     ],
-                    "required": ["name", "amount", "amount_stated", "kcal", "protein_g", "fiber_g", "sugar_g", "sodium_mg", "potassium_mg"],
+                    "required": ["name", "amount", "amount_stated", "key", "kcal", "protein_g", "fiber_g", "sugar_g", "sodium_mg", "potassium_mg"],
                     "additionalProperties": false,
                 ],
             ],

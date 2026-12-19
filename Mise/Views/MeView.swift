@@ -374,6 +374,7 @@ private struct SettingsView: View {
 
             Section {
                 NavigationLink("Saved foods") { MyFoodsView() }
+                NavigationLink("Matching keys") { MatchingKeysView() }
                 ShareLink(item: CSVDocument(container: context.container), preview: SharePreview("Body export")) {
                     Label("Export CSV", systemImage: "square.and.arrow.up")
                 }

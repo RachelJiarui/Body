@@ -354,6 +354,9 @@ struct Ingredient: Codable, Hashable, Identifiable {
     /// True when a saved recipe never stated this amount and it was guessed. Optional so ingredient JSON saved
     /// before this field existed still decodes (synthesized Codable doesn't use default values for missing keys).
     var amountGuessed: Bool?
+    /// Matching key the recipe import returned for this ingredient (hidden; the name above is what's shown).
+    /// Kept so the cache can be rebuilt or reset to it. Optional for the same decoding reason as amountGuessed.
+    var aiKey: String?
 }
 
 @Model

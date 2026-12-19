@@ -138,6 +138,10 @@ final class RecipeImporter {
                 onMessage?("Already saved: \(existing.name)")
             } else {
                 context.insert(meal)
+                // The import's matching keys go into the personal cache (a key you set yourself is never replaced).
+                for ing in meal.ingredients {
+                    if let k = ing.aiKey { MatchCache.learn(ing.name, key: FoodKeys.canonical(k), source: .ai, context: context) }
+                }
                 onMessage?("Saved \(meal.name) to Saved Recipes")
             }
             RecipeInbox.removeVideo(job.videoFile)
@@ -275,10 +279,13 @@ enum SavedRecipeFactory {
     static func make(from r: AIRecipe, db: FoodDatabase = .shared) -> Meal {
         let ingredients = r.ingredients.map { ing -> Ingredient in
             let guessed = !ing.amount_stated
+            let key = ing.key.trimmingCharacters(in: .whitespacesAndNewlines)
             if ing.amount_stated, let parsed = db.parse("\(ing.amount) \(ing.name)") {
-                return Ingredient(name: ing.name, amount: ing.amount, nutrients: parsed.nutrients, amountGuessed: nil)
+                return Ingredient(name: ing.name, amount: ing.amount, nutrients: parsed.nutrients, amountGuessed: nil,
+                                  aiKey: key.isEmpty ? nil : key)
             }
-            return Ingredient(name: ing.name, amount: ing.amount, nutrients: ing.nutrients, isEstimate: true, amountGuessed: guessed ? true : nil)
+            return Ingredient(name: ing.name, amount: ing.amount, nutrients: ing.nutrients, isEstimate: true,
+                              amountGuessed: guessed ? true : nil, aiKey: key.isEmpty ? nil : key)
         }
         let steps = r.steps.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n")
         let meal = Meal(name: r.name.trimmingCharacters(in: .whitespacesAndNewlines), servings: min(24, max(1, r.servings)),

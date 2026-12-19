@@ -25,6 +25,14 @@ In TikTok or Instagram tap **Share → Body** (the first time, you may need to f
 
 Switch Saved Recipes from **Newest** to **What I have** to order them by how much of each recipe is already in your Food tab (fridge, pantry, spices & sauces). Each row then shows "Have 5 of 7 · need cream, basil", or "Have everything". This runs offline and costs nothing, and the order updates as your Food tab changes.
 
+On a recipe, each ingredient shows whether you have it: ✓ you have it (with "You have: 10% Lean Beef" when your item's name differs), ≈ something similar (cherry vs Roma tomatoes), or ○ not in Food. The ingredient text itself is always shown exactly as saved.
+
+**Matching keys.** Names are compared by their *matching key*, the plain food they are: "5% beef mince" and "Kirkland 93/7 Lean Ground Beef" are both `ground beef`. Keys come from you (strongest), the recipe import (the same AI call returns a key per ingredient, at no extra cost), or rules on the phone (drop amounts, percentages, prep and grade words, UK/US names, and fold onto the USDA table's food families). Each name's key is saved in a personal cache, so what the import learns about "beef mince" also applies to a Food item with that name.
+
+- Tap a recipe ingredient, or open a Food item, to see its key. Tap **Matching key** for a type-to-filter list of every key (yours, then the food database); pick one, or type a new one.
+- On an ingredient: **Not the same as …** stops that pair matching; **I have this…** picks the Food item it should match.
+- **Me → gear → Matching keys** lists the whole cache. Swipe to reset a row to automatic.
+
 How it reads a post, free sources first:
 1. **The post's text.** TikTok video pages include the full caption *and* TikTok's own auto-captions of what's said. Instagram's public embed page has the full caption. Recipe sites publish schema.org Recipe data, and recipe links in a caption are followed.
 2. **The video, only if that text isn't a whole recipe.** It's downloaded and read on the phone: on-screen text with Apple Vision, speech with Apple's on-device recognizer (OpenAI `gpt-4o-mini-transcribe` is the fallback when that isn't available), and 6 frames for the model. Photo carousels get the same OCR.
@@ -101,6 +109,7 @@ Mise/
     VideoReader.swift      on-device OCR, speech, frames
     RecipeImporter.swift   import queue and pipeline, recipe → Meal
     RecipeRanker.swift     orders saved recipes by what's in Food
+    FoodKeys.swift         matching keys: rules, the personal cache (MatchKey, NeverMatch), comparing keys
     Journal.swift          logging (+fridge draw-down, undo), reminders, meal ranking
   Views/                   one file per tab + shared components (SavedRecipesViews.swift)
 Shared/RecipeInbox.swift   hand-off folder (App Group) between the share extension and the app
