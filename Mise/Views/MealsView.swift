@@ -36,12 +36,6 @@ struct MealsView: View {
     var body: some View {
         NavigationStack {
             List {
-                if !meals.isEmpty {
-                    Section {
-                        ForEach(ranked.prefix(3)) { s in suggestionRow(s) }
-                    } header: { SectionTitle("Cook next") }
-                }
-
                 if busy || !ideas.isEmpty {
                     Section {
                         if busy {
@@ -127,42 +121,6 @@ struct MealsView: View {
             Spacer()
             Text((estimate ? "~" : "") + kcal.whole).foregroundStyle(.secondary).fontDesign(.rounded).monospacedDigit()
         }
-    }
-
-    private func suggestionRow(_ s: MealSuggestion) -> some View {
-        let aging = s.reasons.filter { $0.kind == .aging }.compactMap(\.item)
-        let has = { (k: MealSuggestion.Reason.Kind) in s.reasons.contains { $0.kind == k } }
-        return HStack(spacing: 12) {
-            ZStack(alignment: .leading) {
-                NavigationLink(value: s.meal) { EmptyView() }.opacity(0)
-                VStack(alignment: .leading, spacing: 5) {
-                    HStack(spacing: 6) {
-                        if s.meal.loved { Image(systemName: "heart.fill").font(.caption).foregroundStyle(Theme.fern) }
-                        Text(s.meal.name).font(.body.weight(.semibold)).lineLimit(1)
-                    }
-                    HStack(spacing: 10) {
-                        Text("\(s.meal.perServing.kcal.whole) kcal · \(Fmt.macro(s.meal.perServing.protein)) g protein")
-                            .foregroundStyle(.secondary)
-                        if has(.haveAll) { Image(systemName: "refrigerator.fill").foregroundStyle(Theme.fern) }
-                        if has(.goal) { Image(systemName: "target").foregroundStyle(Theme.fern) }
-                    }
-                    .font(.caption)
-                    if !aging.isEmpty {
-                        Label(aging.map { $0.lowercased() }.joined(separator: ", "), systemImage: "leaf.fill")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(.primary.opacity(0.75))
-                            .labelStyle(TintedIconLabelStyle(tint: Theme.pistachio))
-                            .lineLimit(1)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .accessibilityHint(s.reasons.map(\.text).joined(separator: ". "))
-            CircleButton(icon: "plus", label: "Log \(s.meal.name)", filled: true, size: 38) {
-                toast.show(Journal.logMeal(s.meal, day: .now, context: context))
-            }
-        }
-        .padding(.vertical, 4)
     }
 
     private func ideaPerServing(_ idea: AIMealIdeas.Idea) -> Nutrients {
