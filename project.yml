@@ -1,0 +1,113 @@
+name: Mise
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    # Apple Developer Team used for signing (Xcode > Signing & Capabilities).
+    DEVELOPMENT_TEAM: WP7LUUC385
+targets:
+  Mise:
+    type: application
+    platform: iOS
+    sources:
+      - path: Mise
+      - path: Shared
+    dependencies:
+      - target: BodyShare
+    entitlements:
+      path: Mise/Mise.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.wp7luuc385.body
+    info:
+      path: Mise/Info.plist
+      properties:
+        CFBundleDisplayName: Body
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: ""
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSCameraUsageDescription: Body uses the camera to scan barcodes, nutrition labels, meals and grocery receipts.
+        NSSpeechRecognitionUsageDescription: Body listens to saved recipe videos on your iPhone to write down the steps.
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wp7luuc385.body
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  BodyShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareExtension
+      - path: Shared
+    entitlements:
+      path: ShareExtension/BodyShare.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.wp7luuc385.body
+    info:
+      path: ShareExtension/Info.plist
+      properties:
+        CFBundleDisplayName: Body
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsMovieWithMaxCount: 1
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wp7luuc385.body.share
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+  MiseTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: MiseTests
+    dependencies:
+      - target: Mise
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wp7luuc385.body.tests
+        GENERATE_INFOPLIST_FILE: YES
+  MiseUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: MiseUITests
+    dependencies:
+      - target: Mise
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wp7luuc385.body.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Mise
+schemes:
+  Mise:
+    build:
+      targets:
+        Mise: all
+        MiseTests: [test]
+        MiseUITests: [test]
+    test:
+      targets:
+        - MiseTests
+        - MiseUITests
+    run:
+      config: Debug

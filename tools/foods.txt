@@ -1,0 +1,394 @@
+# Display name | regex on USDA description (shortest match wins) | aliases
+## Dairy & eggs
+Egg | ^Egg, whole, raw, fresh$ | eggs, whole egg, raw egg
+Egg, hard-boiled | ^Egg, whole, cooked, hard-boiled | boiled egg, hard boiled egg
+Egg, scrambled | ^Egg, whole, cooked, scrambled | scrambled eggs
+Egg, fried | ^Egg, whole, cooked, fried | fried egg
+Egg white | ^Egg, white, raw, fresh | egg whites
+Milk, whole | ^Milk, whole, 3.25% milkfat, with added vitamin D$ | whole milk, milk
+Milk, 2% | ^Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D$ | 2% milk, reduced fat milk
+Milk, skim | ^Milk, nonfat, fluid, with added vitamin A and vitamin D \(fat free or skim\)$ | skim milk, nonfat milk
+Greek yogurt, nonfat plain | ^Yogurt, Greek, plain, nonfat | greek yogurt, fage 0%, nonfat greek yogurt
+Greek yogurt, whole milk plain | ^Yogurt, Greek, plain, whole milk | full fat greek yogurt
+Yogurt, plain whole milk | ^Yogurt, plain, whole milk$ | yogurt, plain yogurt
+Cottage cheese, lowfat | ^Cheese, cottage, lowfat, 2% milkfat$ | cottage cheese
+Cheddar cheese | ^Cheese, cheddar \(Includes | cheddar
+Mozzarella, part-skim | ^Cheese, mozzarella, part skim milk$ | mozzarella
+Parmesan | ^Cheese, parmesan, grated$ | parmesan cheese, parm
+Feta | ^Cheese, feta$ | feta cheese
+Swiss cheese | ^Cheese, swiss$ | swiss
+Goat cheese | ^Cheese, goat, soft type | chevre
+Ricotta, part-skim | ^Cheese, ricotta, part skim milk | ricotta
+Cream cheese | ^Cheese, cream$ | cream cheese
+Butter | ^Butter, salted$ | salted butter
+Heavy cream | ^Cream, fluid, heavy whipping | heavy whipping cream, cream
+Half and half | ^Cream, fluid, half and half | half & half
+Sour cream | ^Cream, sour, cultured$ | sour cream
+Ice cream, vanilla | ^Ice creams, vanilla$ | ice cream
+## Fruit
+Apple | ^Apples, raw, with skin \(Includes | apples
+Banana | ^Bananas, raw$ | bananas
+Blueberries | ^Blueberries, raw$ | blueberry
+Strawberries | ^Strawberries, raw$ | strawberry
+Raspberries | ^Raspberries, raw$ | raspberry
+Blackberries | ^Blackberries, raw$ | blackberry
+Orange | ^Oranges, raw, all commercial varieties$ | oranges
+Clementine | ^Tangerines, \(mandarin oranges\), raw$ | clementines, mandarin, tangerine
+Grapes | ^Grapes, red or green \(European type, such as Thompson seedless\), raw$ | grape
+Mango | ^Mangos, raw$ | mangos, mangoes
+Pineapple | ^Pineapple, raw, all varieties$ | pineapples
+Watermelon | ^Watermelon, raw$ |
+Cantaloupe | ^Melons, cantaloupe, raw$ | melon
+Honeydew | ^Melons, honeydew, raw$ |
+Kiwi | ^Kiwifruit, green, raw$ | kiwifruit
+Pear | ^Pears, raw$ | pears
+Peach | ^Peaches, yellow, raw$ | peaches
+Nectarine | ^Nectarines, raw$ |
+Plum | ^Plums, raw$ | plums
+Cherries | ^Cherries, sweet, raw$ | cherry
+Avocado | ^Avocados, raw, all commercial varieties$ | avocados
+Lemon | ^Lemons, raw, without peel$ | lemons
+Lemon juice | ^Lemon juice, raw$ |
+Lime | ^Limes, raw$ | limes
+Lime juice | ^Lime juice, raw$ |
+Grapefruit | ^Grapefruit, raw, pink and red, all areas$ |
+Pomegranate | ^Pomegranates, raw$ | pomegranate seeds
+Papaya | ^Papayas, raw$ |
+Apricot | ^Apricots, raw$ | apricots
+Figs, dried | ^Figs, dried, uncooked$ | dried figs
+Dates, medjool | ^Dates, medjool$ | dates, medjool dates
+Raisins | ^Raisins, dark, seedless
+Dried cranberries | ^Cranberries, dried, sweetened | craisins
+Persimmon | ^Persimmons, japanese, raw$ |
+Lychee | ^Litchis, raw$ | litchi
+Guava | ^Guavas, common, raw$ |
+Coconut, shredded | ^Nuts, coconut meat, dried \(desiccated\), not sweetened$ | shredded coconut, desiccated coconut
+Applesauce, unsweetened | ^Applesauce, canned, unsweetened, without added ascorbic acid | applesauce
+Frozen mixed berries | ^Blueberries, frozen, unsweetened \(Includes | frozen blueberries, frozen berries
+Orange juice | ^Orange juice, raw \(Includes | oj, fresh orange juice
+Apple juice | ^Apple juice, canned or bottled, unsweetened, without added ascorbic acid$ |
+## Vegetables
+Spinach | ^Spinach, raw$ | baby spinach
+Spinach, cooked | ^Spinach, cooked, boiled, drained, without salt$ | cooked spinach, sauteed spinach
+Kale | ^Kale, raw$ |
+Arugula | ^Arugula, raw$ | rocket
+Romaine lettuce | ^Lettuce, cos or romaine, raw$ | romaine, lettuce
+Iceberg lettuce | ^Lettuce, iceberg \(includes crisphead types\), raw$ | iceberg
+Mixed greens | ^Lettuce, green leaf, raw$ | salad greens, spring mix, green leaf lettuce
+Broccoli | ^Broccoli, raw$ |
+Broccoli, cooked | ^Broccoli, cooked, boiled, drained, without salt$ | steamed broccoli, roasted broccoli
+Cauliflower | ^Cauliflower, raw$ |
+Carrots | ^Carrots, raw$ | carrot, baby carrots
+Red bell pepper | ^Peppers, sweet, red, raw$ | bell pepper, red pepper
+Green bell pepper | ^Peppers, sweet, green, raw$ | green pepper
+Tomato | ^Tomatoes, red, ripe, raw, year round average$ | tomatoes, cherry tomatoes
+Cucumber | ^Cucumber, with peel, raw$ | cucumbers
+Onion | ^Onions, raw$ | onions, yellow onion
+Scallions | ^Onions, spring or scallions \(includes tops and bulb\), raw$ | green onion, spring onion
+Garlic | ^Garlic, raw$ | garlic clove
+Ginger | ^Ginger root, raw$ | fresh ginger, ginger root
+Mushrooms | ^Mushrooms, white, raw$ | white mushrooms, button mushrooms
+Shiitake mushrooms | ^Mushrooms, shiitake, raw$ | shiitake
+Zucchini | ^Squash, summer, zucchini, includes skin, raw$ | courgette
+Sweet potato | ^Sweet potato, cooked, baked in skin, flesh, without salt$ | sweet potatoes, yam
+Potato | ^Potatoes, baked, flesh and skin, without salt$ | baked potato, potatoes
+Potato, boiled | ^Potatoes, boiled, cooked without skin, flesh, without salt$ | boiled potatoes
+Corn | ^Corn, sweet, yellow, raw$ | sweet corn, corn on the cob
+Green peas | ^Peas, green, frozen, cooked, boiled, drained, without salt$ | peas, frozen peas
+Green beans | ^Beans, snap, green, raw$ | string beans
+Asparagus | ^Asparagus, raw$ |
+Brussels sprouts | ^Brussels sprouts, raw$ | brussel sprouts
+Cabbage | ^Cabbage, raw$ | green cabbage
+Red cabbage | ^Cabbage, red, raw$ | purple cabbage
+Bok choy | ^Cabbage, chinese \(pak-choi\), raw$ | pak choi, baby bok choy
+Napa cabbage | ^Cabbage, napa, cooked$ | chinese cabbage
+Celery | ^Celery, raw$ |
+Eggplant | ^Eggplant, raw$ | aubergine
+Butternut squash | ^Squash, winter, butternut, raw$ | squash
+Beets | ^Beets, raw$ | beet, beetroot
+Edamame | ^Edamame, frozen, prepared$ | soybeans
+Artichoke hearts | ^Artichokes, \(globe or french\), cooked, boiled, drained, without salt$ | artichoke
+Cilantro | ^Coriander \(cilantro\) leaves, raw$ | coriander leaves
+Parsley | ^Parsley, fresh$ |
+Basil | ^Basil, fresh$ | fresh basil
+Jalapeno | ^Peppers, jalapeno, raw$ | jalapeño
+Radish | ^Radishes, raw$ | radishes
+Snow peas | ^Peas, edible-podded, raw$ | snap peas, sugar snap peas
+Bean sprouts | ^Mung beans, mature seeds, sprouted, raw$ | mung bean sprouts
+Sauerkraut | ^Sauerkraut, canned, solids and liquids$ |
+Kimchi | ^Cabbage, kimchi$ |
+Pumpkin puree | ^Pumpkin, canned, without salt$ | canned pumpkin
+Okra | ^Okra, raw$ |
+Leeks | ^Leeks, \(bulb and lower leaf-portion\), raw$ | leek
+Collard greens | ^Collards, raw$ | collards
+Swiss chard | ^Chard, swiss, raw$ | chard
+Canned tomatoes | ^Tomatoes, red, ripe, canned, packed in tomato juice$ | diced tomatoes, crushed tomatoes
+Tomato sauce | ^Tomato products, canned, sauce$ |
+Tomato paste | ^Tomato products, canned, paste, without salt added
+Marinara sauce | ^Sauce, pasta, spaghetti/marinara, ready-to-serve$ | pasta sauce, spaghetti sauce
+Salsa | ^Sauce, salsa, ready-to-serve$ |
+Pickles | ^Pickles, cucumber, dill or kosher dill$ | pickle, dill pickle
+Olives | ^Olives, ripe, canned \(small-extra large\)$ | black olives
+Seaweed (nori) | ^Seaweed, laver, raw$ | nori, seaweed
+Frozen mixed vegetables | ^Vegetables, mixed, frozen, cooked, boiled, drained, without salt$ | mixed vegetables, mixed veggies
+## Legumes & soy
+Black beans | ^Beans, black, mature seeds, cooked, boiled, without salt$ | black bean
+Chickpeas | ^Chickpeas \(garbanzo beans, bengal gram\), mature seeds, cooked, boiled, without salt$ | garbanzo beans, chickpea
+Lentils | ^Lentils, mature seeds, cooked, boiled, without salt$ | lentil
+Kidney beans | ^Beans, kidney, all types, mature seeds, cooked, boiled, without salt$ | red kidney beans
+Pinto beans | ^Beans, pinto, mature seeds, cooked, boiled, without salt$ |
+White beans | ^Beans, white, mature seeds, cooked, boiled, without salt$ | cannellini beans, navy beans
+Black-eyed peas | ^Cowpeas, common \(blackeyes, crowder, southern\), mature seeds, cooked, boiled, without salt$ |
+Split peas | ^Peas, split, mature seeds, cooked, boiled, without salt$ |
+Refried beans | ^Refried beans, canned, traditional style | refried bean
+Tofu, firm | ^Tofu, raw, firm, prepared with calcium sulfate$ | tofu, firm tofu
+Tofu, extra firm | ^Tofu, extra firm, prepared with nigari$ | extra firm tofu
+Tofu, soft | ^Tofu, soft, prepared with calcium sulfate and magnesium chloride \(nigari\)$ | silken tofu, soft tofu
+Tempeh | ^Tempeh$ |
+Natto | ^Natto$ |
+Hummus | ^Hummus, commercial$ |
+Soy milk | ^Soymilk, original and vanilla, unfortified$ | soymilk
+Miso | ^Miso$ | miso paste
+## Nuts & seeds
+Almonds | ^Nuts, almonds$ | almond
+Walnuts | ^Nuts, walnuts, english$ | walnut
+Cashews | ^Nuts, cashew nuts, raw$ | cashew
+Peanuts | ^Peanuts, all types, dry-roasted, without salt$ | peanut
+Pistachios | ^Nuts, pistachio nuts, raw$ | pistachio
+Pecans | ^Nuts, pecans$ | pecan
+Macadamia nuts | ^Nuts, macadamia nuts, raw$ | macadamia
+Hazelnuts | ^Nuts, hazelnuts or filberts$ | hazelnut
+Brazil nuts | ^Nuts, brazilnuts, dried, unblanched$ |
+Pine nuts | ^Nuts, pine nuts, dried$ |
+Chia seeds | ^Seeds, chia seeds, dried$ | chia
+Flaxseed | ^Seeds, flaxseed$ | flax, ground flaxseed
+Hemp seeds | ^Seeds, hemp seed, hulled$ | hemp hearts
+Sunflower seeds | ^Seeds, sunflower seed kernels, dry roasted, without salt$ |
+Pumpkin seeds | ^Seeds, pumpkin and squash seed kernels, dried$ | pepitas
+Sesame seeds | ^Seeds, sesame seeds, whole, dried$ |
+Peanut butter | ^Peanut butter, smooth style, without salt$ | pb
+Almond butter | ^Nuts, almond butter, plain, without salt added$ |
+Tahini | ^Seeds, sesame butter, tahini, from roasted and toasted kernels | sesame paste
+## Grains, bread & pasta
+White rice | ^Rice, white, long-grain, regular, enriched, cooked$ | rice, jasmine rice, basmati rice, cooked rice
+Brown rice | ^Rice, brown, long-grain, cooked
+Sushi rice | ^Rice, white, short-grain, enriched, cooked$ | short grain rice, sticky rice
+Wild rice | ^Wild rice, cooked$ |
+Oats | ^Cereals, oats, regular and quick, not fortified, dry$ | rolled oats, oatmeal dry, old fashioned oats
+Oatmeal, cooked | ^Cereals, oats, regular and quick, unenriched, cooked with water \(includes boiling and microwaving\), without salt$ | oatmeal, porridge
+Quinoa | ^Quinoa, cooked$ |
+Pasta | ^Pasta, cooked, enriched, without added salt$ | spaghetti, penne, noodles
+Whole wheat pasta | ^Pasta, whole-wheat, cooked
+Egg noodles | ^Noodles, egg, enriched, cooked$
+Rice noodles | ^Rice noodles, cooked$ | pad thai noodles, vermicelli
+Soba noodles | ^Noodles, japanese, soba, cooked$ | soba
+Ramen noodles | ^Soup, ramen noodle, dry, any flavor | instant ramen
+Couscous | ^Couscous, cooked$ |
+Barley | ^Barley, pearled, cooked$ |
+Bulgur | ^Bulgur, cooked$ |
+Buckwheat | ^Buckwheat groats, roasted, cooked$ | kasha
+Millet | ^Millet, cooked$ |
+Polenta | ^Cornmeal, whole-grain, yellow$ | cornmeal
+Farro | ^Spelt, cooked$ | spelt
+Whole wheat bread | ^Bread, whole-wheat, commercially prepared$ | wheat bread, whole grain bread
+White bread | ^Bread, white, commercially prepared \(includes soft bread crumbs\)$ | bread
+Sourdough bread | ^Bread, french or vienna \(includes sourdough\)$ | sourdough, french bread, baguette
+Multigrain bread | ^Bread, multi-grain \(includes whole-grain\)$ |
+Rye bread | ^Bread, rye$ |
+Bagel | ^Bagels, plain, enriched, with calcium propionate \(includes onion, poppy, sesame\)$ | bagels
+English muffin | ^English muffins, plain, enriched, without calcium propionate
+Pita | ^Bread, pita, white, enriched$ | pita bread
+Naan | ^Bread, naan, plain, commercially prepared, refrigerated$ |
+Flour tortilla | ^Tortillas, ready-to-bake or -fry, flour, refrigerated$ | tortilla, wrap
+Corn tortilla | ^Tortillas, ready-to-bake or -fry, corn$ |
+Croissant | ^Croissants, butter$ |
+Pancakes | ^Pancakes, plain, prepared from recipe$ | pancake
+Waffles | ^Waffles, plain, prepared from recipe$ | waffle
+Granola | ^Cereals ready-to-eat, granola, homemade$ |
+Corn flakes | ^Cereals ready-to-eat, RALSTON Corn Flakes$ | cereal
+Bran flakes | ^Cereals ready-to-eat, POST Bran Flakes$ | bran cereal
+Saltine crackers | ^Crackers, saltines \(includes oyster, soda, soup\)$ | saltines, crackers
+Rice cakes | ^Snacks, rice cakes, brown rice, multigrain$ | rice cake
+All-purpose flour | ^Wheat flour, white, all-purpose, enriched, bleached$ | flour
+## Poultry
+Chicken breast | ^Chicken, broilers or fryers, breast, meat only, cooked, roasted$ | chicken, grilled chicken, cooked chicken breast
+Chicken breast, raw | ^Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw$ | raw chicken breast
+Chicken thigh | ^Chicken, broilers or fryers, thigh, meat only, cooked, roasted$ | chicken thighs
+Chicken thigh, raw | ^Chicken, broilers or fryers, dark meat, thigh, meat only, raw$ | raw chicken thigh
+Chicken drumstick | ^Chicken, broilers or fryers, drumstick, meat only, cooked, fried$ | drumsticks
+Chicken wings | ^Chicken, broilers or fryers, wing, meat and skin, cooked, roasted$ | wings
+Rotisserie chicken | ^Chicken, broilers or fryers, rotisserie, original seasoning, breast, meat only, cooked$ | store chicken
+Ground chicken | ^Chicken, ground, crumbles, cooked, pan-browned$ |
+Turkey breast | ^Turkey, whole, breast, meat only, cooked, roasted$ | roast turkey
+Ground turkey | ^Turkey, ground, 93% lean, 7% fat, pan-broiled crumbles$ | turkey mince
+Deli turkey | ^Turkey breast, sliced, prepackaged$ | sliced turkey, turkey slices
+## Meat
+Ground beef 85% lean | ^Beef, ground, 85% lean meat / 15% fat, crumbles, cooked, pan-browned$ | ground beef, hamburger meat, beef mince
+Ground beef 90% lean | ^Beef, ground, 90% lean meat / 10% fat, crumbles, cooked, pan-browned$ | lean ground beef
+Ground beef 80% lean | ^Beef, ground, 80% lean meat / 20% fat, crumbles, cooked, pan-browned$ |
+Sirloin steak | ^Beef, top sirloin, steak, separable lean only, trimmed to 1/8" fat, choice, cooked, broiled$ | steak, sirloin
+Ribeye steak | ^Beef, rib eye steak, boneless, lip off, separable lean and fat, trimmed to 0" fat, choice, cooked, grilled$ | ribeye
+Flank steak | ^Beef, flank, steak, separable lean only, trimmed to 0" fat, choice, cooked, broiled$ | flank
+Beef brisket | ^Beef, brisket, flat half, separable lean only, trimmed to 0" fat, all grades, cooked, braised$ | brisket
+Pork chop | ^Pork, fresh, loin, center loin \(chops\), bone-in, separable lean only, cooked, broiled$ | pork chops
+Pork tenderloin | ^Pork, fresh, loin, tenderloin, separable lean only, cooked, roasted$ |
+Pork belly | ^Pork, fresh, belly, raw$ |
+Ground pork | ^Pork, fresh, ground, cooked$ |
+Bacon | ^Pork, cured, bacon, cooked, baked$ | bacon strips
+Ham | ^Ham, sliced, pre-packaged, deli meat \(96%fat free, water added\)$ | deli ham, sliced ham
+Pork sausage | ^Sausage, pork and beef, fresh, cooked$ | breakfast sausage, sausage
+Italian sausage | ^Sausage, Italian, pork, mild, cooked, pan-fried$ |
+Chorizo | ^Sausage, pork, chorizo, link or ground, raw$
+Hot dog | ^Frankfurter, beef, unheated$ | frankfurter
+Salami | ^Salami, Italian, pork$ |
+Pepperoni | ^Pepperoni, beef and pork, sliced$ |
+Lamb, ground | ^Lamb, ground, cooked, broiled$ | ground lamb
+Beef jerky | ^Snacks, beef jerky, chopped and formed$ | jerky
+## Fish & seafood
+Salmon | ^Fish, salmon, Atlantic, farmed, cooked, dry heat$ | salmon fillet, cooked salmon
+Wild salmon | ^Fish, salmon, sockeye, cooked, dry heat$ | sockeye salmon
+Salmon, raw | ^Fish, salmon, Atlantic, farmed, raw$ | sashimi salmon
+Smoked salmon | ^Fish, salmon, chinook, smoked$ | lox
+Canned salmon | ^Fish, salmon, pink, canned, drained solids$ |
+Tuna, canned in water | ^Fish, tuna, light, canned in water, drained solids \(Includes | canned tuna, tuna
+Tuna, canned in oil | ^Fish, tuna, light, canned in oil, drained solids$ |
+Tuna steak | ^Fish, tuna, yellowfin, fresh, cooked, dry heat$ | ahi tuna
+Cod | ^Fish, cod, Atlantic, cooked, dry heat$ |
+Tilapia | ^Fish, tilapia, cooked, dry heat$ |
+Halibut | ^Fish, halibut, Atlantic and Pacific, cooked, dry heat$ |
+Trout | ^Fish, trout, rainbow, farmed, cooked, dry heat$ |
+Mackerel | ^Fish, mackerel, Atlantic, cooked, dry heat$ |
+Sardines | ^Fish, sardine, Atlantic, canned in oil, drained solids with bone$ | canned sardines
+Anchovies | ^Fish, anchovy, european, canned in oil, drained solids$ |
+Shrimp | ^Crustaceans, shrimp, cooked$ | prawns, cooked shrimp
+Shrimp, raw | ^Crustaceans, shrimp, raw$ | raw shrimp
+Scallops | ^Mollusks, scallop, mixed species, cooked, breaded and fried$ |
+Crab | ^Crustaceans, crab, blue, cooked, moist heat$ | crab meat
+Lobster | ^Crustaceans, lobster, northern, cooked, moist heat$ |
+Mussels | ^Mollusks, mussel, blue, cooked, moist heat$ |
+Clams | ^Mollusks, clam, mixed species, cooked, moist heat$ |
+Oysters | ^Mollusks, oyster, Pacific, cooked, moist heat$ |
+Catfish | ^Fish, catfish, channel, farmed, cooked, dry heat$ |
+Mahi mahi | ^Fish, mahimahi, cooked, dry heat$ | mahi
+Pollock | ^Fish, pollock, Alaska, cooked, dry heat |
+Sea bass | ^Fish, sea bass, mixed species, cooked, dry heat$ | seabass
+Swordfish | ^Fish, swordfish, cooked, dry heat$ |
+## Fats, oils & condiments
+Olive oil | ^Oil, olive, salad or cooking$ | evoo, extra virgin olive oil
+Avocado oil | ^Oil, avocado$ |
+Coconut oil | ^Oil, coconut$ |
+Canola oil | ^Oil, canola$ | vegetable oil
+Sesame oil | ^Oil, sesame, salad or cooking$ | toasted sesame oil
+Ghee | ^Butter oil, anhydrous$ | clarified butter
+Mayonnaise | ^Salad dressing, mayonnaise, regular$ | mayo
+Ranch dressing | ^Salad dressing, ranch dressing, regular$ | ranch
+Italian dressing | ^Salad dressing, italian dressing, commercial, regular$ |
+Balsamic vinegar | ^Vinegar, balsamic$ | balsamic
+Ketchup | ^Catsup$ | catsup
+Mustard | ^Mustard, prepared, yellow$ |
+Soy sauce | ^Soy sauce made from soy \(tamari\)$ | tamari, shoyu
+Sriracha | ^Sauce, hot chile, sriracha$ | hot sauce
+BBQ sauce | ^Sauce, barbecue$ | barbecue sauce
+Hoisin sauce | ^Sauce, hoisin, ready-to-serve$ | hoisin
+Oyster sauce | ^Sauce, oyster, ready-to-serve$ |
+Fish sauce | ^Sauce, fish, ready-to-serve$ |
+Teriyaki sauce | ^Sauce, teriyaki, ready-to-serve$ | teriyaki
+Pesto | ^Sauce, pesto, ready-to-serve, refrigerated$ |
+Honey | ^Honey$ |
+Maple syrup | ^Syrups, maple$ |
+Sugar | ^Sugars, granulated$ | white sugar
+Brown sugar | ^Sugars, brown$ |
+Jam | ^Jams and preserves$ | jelly, preserves
+Dark chocolate | ^Chocolate, dark, 70-85% cacao solids$ | 70% chocolate
+Milk chocolate | ^Candies, milk chocolate$ | chocolate bar
+Chocolate chips | ^Candies, semisweet chocolate$ | semisweet chocolate
+Cocoa powder | ^Cocoa, dry powder, unsweetened$ | cacao powder
+Whipped cream | ^Cream, whipped, cream topping, pressurized$ |
+## Spices & herbs
+Black pepper | ^Spices, pepper, black$ | ground pepper, peppercorns
+White pepper | ^Spices, pepper, white$ |
+Salt | ^Salt, table$ | table salt, sea salt, kosher salt
+Cinnamon | ^Spices, cinnamon, ground$ | ground cinnamon
+Cumin | ^Spices, cumin seed$ | ground cumin, cumin seed
+Paprika | ^Spices, paprika$ | smoked paprika, sweet paprika
+Chili powder | ^Spices, chili powder$ |
+Cayenne pepper | ^Spices, pepper, red or cayenne$ | cayenne, red pepper flakes, crushed red pepper
+Garlic powder | ^Spices, garlic powder$ | granulated garlic
+Onion powder | ^Spices, onion powder$ |
+Oregano, dried | ^Spices, oregano, dried$ | oregano, dried oregano
+Basil, dried | ^Spices, basil, dried$ | dried basil
+Thyme, dried | ^Spices, thyme, dried$ | dried thyme
+Thyme, fresh | ^Thyme, fresh$ | thyme, fresh thyme
+Rosemary, dried | ^Spices, rosemary, dried$ | dried rosemary
+Rosemary, fresh | ^Rosemary, fresh$ | rosemary, fresh rosemary
+Parsley, dried | ^Spices, parsley, dried$ | dried parsley
+Dill, dried | ^Spices, dill weed, dried$ | dried dill, dill weed
+Dill, fresh | ^Dill weed, fresh$ | fresh dill
+Mint, fresh | ^Spearmint, fresh$ | mint, fresh mint, spearmint
+Cilantro, dried | ^Spices, coriander leaf, dried$ | dried cilantro, dried coriander leaf
+Coriander | ^Spices, coriander seed$ | ground coriander, coriander seed
+Bay leaf | ^Spices, bay leaf$ | bay leaves
+Turmeric | ^Spices, turmeric, ground$ | ground turmeric
+Ground ginger | ^Spices, ginger, ground$ | ginger powder
+Nutmeg | ^Spices, nutmeg, ground$ | ground nutmeg
+Cloves | ^Spices, cloves, ground$ | ground cloves
+Allspice | ^Spices, allspice, ground$ |
+Cardamom | ^Spices, cardamom$ |
+Curry powder | ^Spices, curry powder$ | curry
+Sage | ^Spices, sage, ground$ | ground sage
+Tarragon | ^Spices, tarragon, dried$ |
+Marjoram | ^Spices, marjoram, dried$ |
+Fennel seed | ^Spices, fennel seed$ | fennel seeds
+Mustard seed | ^Spices, mustard seed, ground$ | ground mustard, dry mustard, mustard powder
+Celery seed | ^Spices, celery seed$ |
+Caraway seed | ^Spices, caraway seed$ | caraway
+Anise seed | ^Spices, anise seed$ | anise
+Fenugreek | ^Spices, fenugreek seed$ |
+Poppy seeds | ^Spices, poppy seed$ | poppy seed
+Saffron | ^Spices, saffron$ |
+Poultry seasoning | ^Spices, poultry seasoning$ |
+Pumpkin pie spice | ^Spices, pumpkin pie spice$ |
+Taco seasoning | ^Seasoning mix, dry, taco, original$ | taco seasoning mix
+Chili seasoning mix | ^Seasoning mix, dry, chili, original$ |
+Sazon seasoning | ^Seasoning mix, dry, sazon, coriander & annatto$ | sazon
+Vanilla extract | ^Vanilla extract$ | vanilla
+## Sauces & condiments
+Hot sauce | ^Sauce, peppers, hot, chili, mature red, canned$ | tabasco, louisiana hot sauce
+Worcestershire sauce | ^Sauce, worcestershire$ | worcestershire
+Chili sauce | ^Sauce, tomato chili sauce, bottled, with salt$ |
+Salsa verde | ^Sauce, salsa, verde, ready-to-serve$ | green salsa
+Apple cider vinegar | ^Vinegar, cider$ | cider vinegar, acv
+Red wine vinegar | ^Vinegar, red wine$ |
+White vinegar | ^Vinegar, distilled$ | distilled vinegar
+Caesar dressing | ^Salad dressing, caesar dressing, regular$ | caesar
+Honey mustard | ^Salad dressing, honey mustard, regular$ | honey mustard dressing
+Thousand island dressing | ^Salad dressing, thousand island, commercial, regular$ | thousand island
+Tartar sauce | ^Sauce, tartar, ready-to-serve$ |
+Horseradish | ^Horseradish, prepared$ | prepared horseradish
+Wasabi | ^Wasabi$ |
+Pickle relish | ^Pickle relish, sweet$ | relish, sweet relish
+Capers | ^Capers, canned$ |
+Steak sauce | ^Sauce, steak, tomato based$ | a1
+Duck sauce | ^Sauce, duck, ready-to-serve$ |
+Peanut sauce | ^Sauce, peanut, made from coconut, water, sugar, peanuts$ | satay sauce
+## Drinks
+Coffee | ^Beverages, coffee, brewed, prepared with tap water$ | black coffee, brewed coffee
+Espresso | ^Beverages, coffee, brewed, espresso, restaurant-prepared$ |
+Tea | ^Beverages, tea, black, brewed, prepared with tap water$ | black tea, green tea
+Almond milk | ^Beverages, almond milk, unsweetened, shelf stable$ | unsweetened almond milk
+Coconut water | ^Beverages, coconut water, ready-to-drink, unsweetened$ |
+Whey protein powder | ^Beverages, Protein powder whey based$ | protein powder, whey
+Cola | ^Beverages, carbonated, cola, regular$ | coke, soda
+Beer | ^Alcoholic beverage, beer, regular, all$ |
+Red wine | ^Alcoholic beverage, wine, table, red$ | wine
+White wine | ^Alcoholic beverage, wine, table, white$ |
+## Snacks
+Potato chips | ^Snacks, potato chips, plain, salted$ | chips, crisps
+Tortilla chips | ^Snacks, tortilla chips, plain, white corn, salted$ |
+Doritos (nacho cheese) | ^Snacks, tortilla chips, nacho cheese$ | doritos, nacho cheese chips
+Pretzels | ^Snacks, pretzels, hard, plain, salted$ | pretzel
+Popcorn | ^Snacks, popcorn, air-popped$ |
+Granola bar | ^Snacks, granola bars, hard, plain$ |
+Trail mix | ^Snacks, trail mix, regular$ |
+Graham crackers | ^Cookies, graham crackers, plain or honey \(includes cinnamon\)$ |
+Chocolate chip cookie | ^Cookies, chocolate chip, commercially prepared, regular, higher fat, enriched$ | cookie
