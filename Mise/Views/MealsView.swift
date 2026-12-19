@@ -14,15 +14,24 @@ struct MealsView: View {
     @State private var newMeal = false
     @State private var savingRecipe = false
     @State private var fixingImport: RecipeImport?
+    @State private var sortByRank = false
 
     private var ranked: [MealSuggestion] {
         MealRanker.rank(meals: meals, fridge: fridge, liked: settings.likedFoods.map(\.name), mode: settings.goalMode)
     }
 
     private var savedSorted: [Meal] {
-        meals.filter { !$0.isSavedRecipe }.sorted { ($0.loved ? 0 : 1, $0.name) < ($1.loved ? 0 : 1, $1.name) }
+        if sortByRank {
+            return ranked.map(\.meal).filter { !$0.isSavedRecipe }
+        }
+        return meals.filter { !$0.isSavedRecipe }.sorted { ($0.loved ? 0 : 1, $0.name) < ($1.loved ? 0 : 1, $1.name) }
     }
-    private var savedRecipes: [Meal] { meals.filter(\.isSavedRecipe).sorted { $0.createdAt > $1.createdAt } }
+    private var savedRecipes: [Meal] {
+        if sortByRank {
+            return ranked.map(\.meal).filter(\.isSavedRecipe)
+        }
+        return meals.filter(\.isSavedRecipe).sorted { $0.createdAt > $1.createdAt }
+    }
 
     var body: some View {
         NavigationStack {
@@ -33,24 +42,29 @@ struct MealsView: View {
                     } header: { SectionTitle("Cook next") }
                 }
 
-                Section {
-                    Button { Task { await suggest() } } label: {
-                        HStack {
-                            Label(ideas.isEmpty ? "New ideas" : "More ideas", systemImage: "sparkles")
-                                .font(.body.weight(.medium)).foregroundStyle(Theme.fern)
-                            Spacer()
-                            if busy { ProgressView() }
+                if busy || !ideas.isEmpty {
+                    Section {
+                        if busy {
+                            HStack(spacing: 10) {
+                                ProgressView()
+                                Text("Finding meal ideas…").foregroundStyle(.secondary)
+                            }
                         }
-                    }
-                    .disabled(busy)
-                    ForEach(ideas) { idea in
-                        NavigationLink(value: idea.name) {
-                            mealLine(idea.name, kcal: ideaPerServing(idea).kcal, loved: false, estimate: false)
+                        ForEach(ideas) { idea in
+                            NavigationLink(value: idea.name) {
+                                mealLine(idea.name, kcal: ideaPerServing(idea).kcal, loved: false, estimate: false)
+                            }
                         }
-                    }
-                } header: { SectionTitle("Ideas") }
+                    } header: { SectionTitle("Ideas") }
+                }
 
-                SavedRecipesSection(recipes: savedRecipes, fixing: $fixingImport) { savingRecipe = true }
+                SavedRecipesSection(
+                    recipes: savedRecipes,
+                    fixing: $fixingImport,
+                    ideasBusy: busy,
+                    onPasteLink: { savingRecipe = true },
+                    onSuggestIdeas: { picked in Task { await suggest(focus: picked) } }
+                )
 
                 Section {
                     if savedSorted.isEmpty {
@@ -76,7 +90,16 @@ struct MealsView: View {
             .themedBackground()
             .navigationTitle("Meals")
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    if !meals.isEmpty {
+                        Button {
+                            withAnimation { sortByRank.toggle() }
+                        } label: {
+                            Image(systemName: sortByRank ? "arrow.up.arrow.down.circle.fill" : "arrow.up.arrow.down")
+                                .foregroundStyle(sortByRank ? Theme.fern : .primary)
+                        }
+                        .accessibilityLabel(sortByRank ? "Reset meal sort" : "Sort by Cook next")
+                    }
                     Menu {
                         Button("New meal", systemImage: "fork.knife") { newMeal = true }
                         Button("Save recipe from link", systemImage: "link") { savingRecipe = true }
@@ -146,11 +169,11 @@ struct MealsView: View {
         idea.ingredients.map(\.nutrients).sum * (1.0 / Double(max(1, idea.servings)))
     }
 
-    @MainActor private func suggest() async {
+    @MainActor private func suggest(focus: [String] = []) async {
         busy = true
         defer { busy = false }
         do {
-            let ctx = MealRanker.ideasContext(fridge: fridge, settings: settings, meals: meals)
+            let ctx = MealRanker.ideasContext(fridge: fridge, settings: settings, meals: meals, focusIngredients: focus)
             ideas = try await AIService(settings: settings).suggestMeals(context: ctx)
         } catch { errorText = error.localizedDescription }
     }

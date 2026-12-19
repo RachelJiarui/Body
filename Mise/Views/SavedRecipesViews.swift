@@ -9,7 +9,9 @@ import UniformTypeIdentifiers
 struct SavedRecipesSection: View {
     let recipes: [Meal]
     @Binding var fixing: RecipeImport?
+    var ideasBusy = false
     var onPasteLink: () -> Void
+    var onSuggestIdeas: (([String]) -> Void)?
 
     @Environment(\.modelContext) private var context
     @Environment(AppSettings.self) private var settings
@@ -19,6 +21,7 @@ struct SavedRecipesSection: View {
     @Query private var never: [NeverMatch]
     /// Order by what's in Food instead of newest first. Remembered between launches.
     @AppStorage("savedRecipes.byKitchen") private var byKitchen = false
+    @State private var showingIdeasPicker = false
 
     private var ranked: [RecipeRanker.Match] {
         RecipeRanker.rank(recipes, kitchen: kitchen, index: MatchIndex(cache: cache, never: never))
@@ -56,7 +59,40 @@ struct SavedRecipesSection: View {
                 .onDelete { idx in delete(idx.map { recipes[$0] }) }
             }
         } header: {
-            SectionTitle("Saved Recipes", count: recipes.isEmpty ? nil : recipes.count)
+            HStack(spacing: 8) {
+                SectionTitle("Saved Recipes", count: recipes.isEmpty ? nil : recipes.count)
+                if let onSuggestIdeas {
+                    Button {
+                        showingIdeasPicker = true
+                    } label: {
+                        HStack(spacing: 4) {
+                            if ideasBusy {
+                                ProgressView().controlSize(.mini)
+                            } else {
+                                Image(systemName: "sparkles")
+                            }
+                            Text("New ideas")
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.fern)
+                        .padding(.horizontal, 9).padding(.vertical, 4)
+                        .background(Theme.mint, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .textCase(nil)
+                    .disabled(ideasBusy)
+                    .accessibilityIdentifier("newIdeasButton")
+                    .popover(isPresented: $showingIdeasPicker, arrowEdge: .top) {
+                        IdeasIngredientPopover(
+                            kitchen: kitchen.filter { $0.foodPlace != .spices && $0.level > 0 }.sorted(by: FridgeItem.urgencySort)
+                        ) { picked in
+                            showingIdeasPicker = false
+                            onSuggestIdeas(picked)
+                        }
+                        .presentationCompactAdaptation(.popover)
+                    }
+                }
+            }
         }
     }
 
@@ -298,5 +334,114 @@ struct RecipeSourceCard: View {
             Spacer()
             if action { Image(systemName: "arrow.up.right").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.fern) }
         }
+    }
+}
+
+// MARK: - New ideas ingredient picker popover
+
+private struct IdeasIngredientPopover: View {
+    let kitchen: [FridgeItem]
+    var onSuggest: ([String]) -> Void
+
+    @State private var selected: [String] = []
+    @State private var customFoods: [String] = []
+    @State private var input = ""
+
+    private var trimmedInput: String { input.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var buttonTitle: String {
+        let count = selected.count + (trimmedInput.isEmpty || isSelected(trimmedInput) ? 0 : 1)
+        return count == 0 ? "Suggest meals" : "Suggest with \(count) selected"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Ingredients to use")
+                .font(.headline)
+
+            HStack(spacing: 8) {
+                TextField("Add another food…", text: $input)
+                    .textFieldStyle(.roundedBorder)
+                    .submitLabel(.done)
+                    .onSubmit { addCustom() }
+                Button(action: addCustom) {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(trimmedInput.isEmpty ? Color.secondary : Theme.fern)
+                }
+                .buttonStyle(.plain)
+                .disabled(trimmedInput.isEmpty)
+                .accessibilityLabel("Add food")
+            }
+
+            if kitchen.isEmpty && customFoods.isEmpty {
+                Text("Type any foods above, or tap Suggest to use your profile.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                ScrollView {
+                    FlowLayout(spacing: 6) {
+                        ForEach(customFoods, id: \.self) { food in
+                            Chip(text: food, systemImage: "xmark", selected: true) {
+                                removeCustom(food)
+                            }
+                        }
+                        ForEach(kitchen) { item in
+                            Chip(text: item.name, selected: isSelected(item.name)) {
+                                toggle(item.name)
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxHeight: 220)
+            }
+
+            Button {
+                var all = selected
+                if !trimmedInput.isEmpty && !isSelected(trimmedInput) {
+                    all.append(trimmedInput)
+                }
+                onSuggest(all)
+            } label: {
+                Label(buttonTitle, systemImage: "sparkles")
+            }
+            .buttonStyle(.primary)
+        }
+        .padding(16)
+        .frame(minWidth: 300, maxWidth: 340)
+    }
+
+    private func isSelected(_ name: String) -> Bool {
+        selected.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
+    }
+
+    private func toggle(_ name: String) {
+        if let idx = selected.firstIndex(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) {
+            selected.remove(at: idx)
+        } else {
+            selected.append(name)
+        }
+    }
+
+    private func addCustom() {
+        let name = trimmedInput
+        guard !name.isEmpty else { return }
+        input = ""
+        if let existing = kitchen.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
+            if !isSelected(existing.name) { selected.append(existing.name) }
+            return
+        }
+        if !customFoods.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) {
+            customFoods.append(name)
+        }
+        if !isSelected(name) {
+            selected.append(name)
+        }
+    }
+
+    private func removeCustom(_ name: String) {
+        customFoods.removeAll { $0.caseInsensitiveCompare(name) == .orderedSame }
+        selected.removeAll { $0.caseInsensitiveCompare(name) == .orderedSame }
     }
 }

@@ -268,18 +268,21 @@ enum MealRanker {
     }
 
     /// Context for the AI "new ideas" request.
-    static func ideasContext(fridge: [FridgeItem], settings: AppSettings, meals: [Meal]) -> String {
+    static func ideasContext(fridge: [FridgeItem], settings: AppSettings, meals: [Meal], focusIngredients: [String] = []) -> String {
         let items = fridge.filter { $0.foodPlace != .spices }.sorted(by: FridgeItem.urgencySort)
             .map { "\($0.name) (\($0.statusText().lowercased()), \($0.amountText.lowercased()))" }
         let seasonings = fridge.filter { $0.foodPlace == .spices }.map(\.name) + settings.pantry
         let loved = meals.filter(\.loved).map(\.name)
-        return """
-        Weight goal: \(settings.goalMode.label.lowercased()) (\(settings.goalMode.note)) Daily targets: \(settings.kcalTarget) kcal, \(settings.proteinTarget) g protein, \(settings.fiberTarget) g fiber.
-        Food on hand (fridge and pantry), most urgent first: \(items.isEmpty ? "empty" : items.joined(separator: "; ")).
-        Foods I like: \(settings.likedFoods.isEmpty ? "not set" : settings.likedFoods.map(\.name).joined(separator: ", ")).
-        Seasonings and sauces I have: \(seasonings.isEmpty ? "basics only" : seasonings.joined(separator: ", ")).
-        Meals I loved: \(loved.isEmpty ? "none yet" : loved.joined(separator: "; ")).
-        Saved meals (do not repeat): \(meals.isEmpty ? "none" : meals.map(\.name).joined(separator: "; ")).
-        """
+        var lines: [String] = []
+        if !focusIngredients.isEmpty {
+            lines.append("Key ingredients I want to use: \(focusIngredients.joined(separator: ", ")).")
+        }
+        lines.append("Weight goal: \(settings.goalMode.label.lowercased()) (\(settings.goalMode.note)) Daily targets: \(settings.kcalTarget) kcal, \(settings.proteinTarget) g protein, \(settings.fiberTarget) g fiber.")
+        lines.append("Food on hand (fridge and pantry), most urgent first: \(items.isEmpty ? "empty" : items.joined(separator: "; ")).")
+        lines.append("Foods I like: \(settings.likedFoods.isEmpty ? "not set" : settings.likedFoods.map(\.name).joined(separator: ", ")).")
+        lines.append("Seasonings and sauces I have: \(seasonings.isEmpty ? "basics only" : seasonings.joined(separator: ", ")).")
+        lines.append("Meals I loved: \(loved.isEmpty ? "none yet" : loved.joined(separator: "; ")).")
+        lines.append("Saved meals (do not repeat): \(meals.isEmpty ? "none" : meals.map(\.name).joined(separator: "; ")).")
+        return lines.joined(separator: "\n")
     }
 }

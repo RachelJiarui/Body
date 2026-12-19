@@ -258,12 +258,21 @@ private enum Prompts {
     """
 
     static let ideas = """
-    You suggest home-cooked meals for one person's personal food app. Suggest exactly 3 different meals that: use the food on \
-    hand that is past prime or need eating soon first; lean on foods the person likes; build authentic flavor combinations \
-    from the seasonings and sauces they already have; fit their weight goal and daily targets; take 30 minutes or less. \
+    You suggest home-cooked meals for one person's personal food app. Suggest exactly 3 different, real, genuinely delicious \
+    meals that people actually love eating—classic or well-loved dishes with cohesive flavors, never weird fridge-cleanout \
+    mashups or forced AI-sounding recipes. \
+    If the person listed key ingredients they want to use, build each meal around a major subset of those listed ingredients \
+    that naturally belong together (do not cram clashing ingredients into one dish just to use them all). \
+    Be liberal with supporting and pantry ingredients: the person only lists major ingredients they want to use and often \
+    omits everyday staples they already have (such as eggs, flour, milk, butter, oil, garlic, onions, scallions, lemon, \
+    rice, pasta, bread, broth, herbs, or basic condiments). Include whatever supporting ingredients make each dish genuinely \
+    taste great. \
+    When no key ingredients are listed, prioritize food on hand that is past prime or needs eating soon. \
+    Lean on foods the person likes, build authentic flavor combinations using seasonings and sauces they have, fit their \
+    weight goal and daily targets, and keep cooking practical for a weeknight (around 30 minutes or less). \
     Do not repeat their saved meals. For each meal give servings (1 or 2), every ingredient with an amount for the whole \
     recipe (e.g. "2 large", "150 g", "1 tbsp") and its nutrition for that amount (sugar in g, sodium and potassium in mg, \
-    USDA values), 2 to 5 short steps, and one short sentence in why saying what it uses up or why it fits.
+    USDA values), 2 to 5 short steps, and one short sentence in why saying what it uses or why it fits.
     """
 
     static let recipe = """
