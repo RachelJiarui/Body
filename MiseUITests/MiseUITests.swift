@@ -61,9 +61,10 @@ final class MiseUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Salmon' AND label CONTAINS 'On hand'")).firstMatch.exists)
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
-        app.swipeUp()
-        XCTAssertTrue(app.staticTexts["Spices & sauces"].waitForExistence(timeout: 2), "seasonings live in the Food tab")
         // Shopping list: type an item, tick it when bought, and it moves into the Food list.
+        XCTAssertFalse(app.textFields["shoppingInput"].exists)
+        app.buttons["shoppingList"].tap()
+        XCTAssertTrue(app.navigationBars["Shopping List"].waitForExistence(timeout: 3))
         let list = app.textFields["shoppingInput"]
         XCTAssertTrue(list.waitForExistence(timeout: 2))
         list.tap()
@@ -79,6 +80,10 @@ final class MiseUITests: XCTestCase {
         buy.tap()
         XCTAssertTrue(buy.waitForNonExistence(timeout: 3), "off the list once bought")
 
+        app.navigationBars["Shopping List"].buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["shoppingList"].waitForExistence(timeout: 3))
+        app.swipeUp()
+        XCTAssertTrue(app.staticTexts["Spices & sauces"].waitForExistence(timeout: 2), "seasonings live in the Food tab")
         // Spices & sauces: a normal list, added from the USDA spice and sauce data.
         let spice = app.textFields["spiceInput"]
         XCTAssertTrue(spice.waitForExistence(timeout: 2))
@@ -181,9 +186,12 @@ final class MiseUITests: XCTestCase {
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Miso Butter Salmon'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         XCTAssertTrue(row.label.contains("5 ingredients") && row.label.contains("serves 2"), row.label)
+        XCTAssertTrue(row.label.contains(#/~[0-9]+ kcal · 32 g protein per serving/#), row.label)
+        XCTAssertFalse(row.label.contains("@example"), row.label)
         row.tap()
         XCTAssertTrue(app.buttons["recipeSourceLink"].waitForExistence(timeout: 3) || app.links["recipeSourceLink"].exists,
                       "links back to the video")
+        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '@example'")).firstMatch.exists)
         XCTAssertTrue(app.staticTexts["~2"].exists, "a guessed amount is marked")
         app.swipeUp()
         XCTAssertTrue(app.staticTexts["Bake 12 minutes at 400°F."].waitForExistence(timeout: 3), "numbered steps")
@@ -210,6 +218,7 @@ final class MiseUITests: XCTestCase {
         XCTAssertTrue(rows.first?.contains("Garlic Spinach Eggs") == true, "\(rows)")
         XCTAssertTrue(rows.first?.contains("Have 3 of 4") == true, "\(rows)")
         XCTAssertTrue(rows.first?.contains("need garlic") == true, "\(rows)")
+        XCTAssertTrue(rows.last?.contains(#/~[0-9]+ kcal · 32 g protein per serving/#) == true, "\(rows)")
         XCTAssertTrue(rows.last?.contains("Have 2 of 5") == true, "\(rows)")
     }
 

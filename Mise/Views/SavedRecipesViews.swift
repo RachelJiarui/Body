@@ -66,6 +66,11 @@ struct SavedRecipesSection: View {
             RecipeThumbnail(data: meal.thumbnail, platform: meal.platform, size: 48)
             VStack(alignment: .leading, spacing: 3) {
                 Text(meal.name).lineLimit(2)
+                let serving = meal.perServing
+                let prefix = meal.hasEstimates ? "~" : ""
+                Text("\(prefix)\(serving.kcal.whole) kcal · \(Fmt.macro(serving.protein)) g protein per serving")
+                    .font(.subheadline).fontDesign(.rounded).monospacedDigit()
+                    .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 if let match {
                     kitchenLine(match)
                 } else {
@@ -73,8 +78,6 @@ struct SavedRecipesSection: View {
                 }
             }
             Spacer(minLength: 4)
-            Text((meal.hasEstimates ? "~" : "") + meal.perServing.kcal.whole)
-                .foregroundStyle(.secondary).fontDesign(.rounded).monospacedDigit()
         }
     }
 
@@ -93,8 +96,7 @@ struct SavedRecipesSection: View {
 
     private func recipeSubtitle(_ meal: Meal) -> String {
         var parts: [String] = []
-        if !meal.sourceAuthor.isEmpty, meal.platform != .web { parts.append("@" + meal.sourceAuthor) }
-        else if let p = meal.platform { parts.append(p == .web ? meal.sourceAuthor : p.label) }
+        if meal.platform == .web, !meal.sourceAuthor.isEmpty { parts.append(meal.sourceAuthor) }
         parts.append("\(meal.ingredients.count) ingredients")
         parts.append("serves \(meal.servingsGuessed ? "~" : "")\(meal.servings)")
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
@@ -287,13 +289,8 @@ struct RecipeSourceCard: View {
     private func card(action: Bool) -> some View {
         HStack(spacing: 14) {
             RecipeThumbnail(data: meal.thumbnail, platform: meal.platform, size: 64)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(action ? "Watch on \(meal.platform == .web ? (URL(string: meal.sourceURL)?.host ?? "the web") : meal.platform?.label ?? "the web")" : "From a saved video")
-                    .font(.body.weight(.semibold)).foregroundStyle(action ? Theme.fern : .primary)
-                if !meal.sourceAuthor.isEmpty && meal.platform != .web {
-                    Text("@" + meal.sourceAuthor).font(.subheadline).foregroundStyle(.secondary)
-                }
-            }
+            Text(action ? "Watch on \(meal.platform == .web ? (URL(string: meal.sourceURL)?.host ?? "the web") : meal.platform?.label ?? "the web")" : "From a saved video")
+                .font(.body.weight(.semibold)).foregroundStyle(action ? Theme.fern : .primary)
             Spacer()
             if action { Image(systemName: "arrow.up.right").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.fern) }
         }

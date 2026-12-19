@@ -49,6 +49,7 @@
 
 ## Food tab rows and shopping list (2026-12-17)
 - Rows show the name (2 lines), a per-serving "kcal · protein · fiber" line, and `ServingsBadge` on the right (servings left, or ¼/½/¾/Full when the package size is unknown; pistachio at ≤1 serving or the last quarter). The 4-dash LevelMeter was removed at the user's request; amounts are edited in the item editor.
+- **Food → Shopping List** opens `ShoppingListView` from the `shoppingList` navigation row. Its badge counts remaining items. The shopping input and suggestions live on the destination screen.
 - **Shopping list** (`ShoppingItem`, `ShoppingList`): any log that uses up kitchen items adds them and shows a "Used up" alert listing them (presented from RootView after 600 ms so a closing sheet doesn't swallow it). The swipe "Used up" also adds; "Delete" doesn't. Ticking an item marks it bought: back in Food via its purchase record (nutrition and package size kept). Undo is shared by the toast and the alert and runs once (`UndoOnce`).
 
 ## Fewer taps (2026-12-17)

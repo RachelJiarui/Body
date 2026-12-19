@@ -8,8 +8,6 @@ struct FridgeView: View {
     @Query private var items: [FridgeItem]
     @Query private var savedFoods: [Food]
     @Query(sort: \ShoppingItem.addedAt) private var shopping: [ShoppingItem]
-    @Query(sort: \PurchaseRecord.boughtAt, order: .reverse) private var purchases: [PurchaseRecord]
-    @State private var shoppingText = ""
     @State private var spiceText = ""
 
     @State private var text = ""
@@ -36,6 +34,15 @@ struct FridgeView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                 suggestionSections
+                Section {
+                    NavigationLink {
+                        ShoppingListView()
+                    } label: {
+                        Label("Shopping List", systemImage: "cart")
+                    }
+                    .badge(shopping.count)
+                    .accessibilityIdentifier("shoppingList")
+                }
                 if items.isEmpty {
                     Section {
                         Label("Empty", systemImage: "basket").font(.subheadline).foregroundStyle(.secondary)
@@ -50,11 +57,9 @@ struct FridgeView: View {
                 if !pantry.isEmpty {
                     Section { ForEach(pantry) { row($0) } } header: { SectionTitle("Pantry", count: pantry.count) }
                 }
-                shoppingSection
                 spicesSection(spices)
             }
             // Suggestions appear under the add field; keep the field near the top so they aren't under the keyboard.
-            .onChange(of: shoppingText) { _, t in if t.count == 2 { withAnimation { proxy.scrollTo("shoppingInputRow", anchor: .top) } } }
             .onChange(of: spiceText) { _, t in if t.count == 2 { withAnimation { proxy.scrollTo("spiceInputRow", anchor: .top) } } }
             .listSectionSpacing(14)
             .themedBackground()
@@ -85,108 +90,6 @@ struct FridgeView: View {
             } message: { Text(errorText ?? "") }
             }
         }
-    }
-
-    /// Things to buy: used-up items land here. Tick one when bought and it goes back into your food.
-    private var shoppingSection: some View {
-        Section {
-            ForEach(shopping) { s in
-                HStack(spacing: 12) {
-                    Button { buy(s) } label: {
-                        Image(systemName: "circle").font(.title2).foregroundStyle(Theme.fern)
-                    }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel("Bought \(s.name)")
-                    .accessibilityIdentifier("buy.\(s.name)")
-                    Text(s.brand.isEmpty ? s.name : "\(s.name) (\(s.brand))").lineLimit(2)
-                }
-                .swipeActions {
-                    Button("Delete", role: .destructive) { context.delete(s); try? context.save() }
-                }
-            }
-            HStack(spacing: 12) {
-                Image(systemName: "plus").font(.body.weight(.semibold)).foregroundStyle(Theme.fern).frame(width: 24)
-                TextField("Add to list", text: $shoppingText)
-                    .textInputAutocapitalization(.never)
-                    .submitLabel(.done)
-                    .onSubmit(addToList)
-                    .accessibilityIdentifier("shoppingInput")
-            }
-            .id("shoppingInputRow")
-            ForEach(shoppingSuggestions) { sug in
-                Button { pickForList(sug) } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: sug.icon).font(.subheadline).foregroundStyle(Theme.fern).frame(width: 24)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(sug.name).lineLimit(2)
-                            Text(sug.detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                        }
-                        Spacer()
-                        Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(Theme.fern)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("listSuggestion.\(sug.name)")
-            }
-        } header: { SectionTitle("Shopping list", count: shopping.isEmpty ? nil : shopping.count) }
-    }
-
-    private struct ListSuggestion: Identifiable {
-        var id: String { name.lowercased() }
-        let name: String, brand: String, barcode: String, detail: String, icon: String
-        var recordID: UUID?
-    }
-
-    /// While typing in Add to list: things you've bought before (so buying them again brings back their nutrition),
-    /// then your saved foods, then the USDA table: the same database as Log food and Add food.
-    private var shoppingSuggestions: [ListSuggestion] {
-        let t = shoppingText.trimmingCharacters(in: .whitespaces)
-        guard t.count >= 2, !t.contains(",") else { return [] }
-        let q = TextNorm.tokens(t)
-        var out: [ListSuggestion] = []
-        var names: Set<String> = Set(shopping.map { $0.name.lowercased() })
-        for r in purchases where out.count < 3 {
-            guard !names.contains(r.name.lowercased()),
-                  FoodDatabase.score(query: q, key: TextNorm.tokens(r.displayName)) >= 30 else { continue }
-            names.insert(r.name.lowercased())
-            out.append(ListSuggestion(name: r.name, brand: r.brand, barcode: r.barcode,
-                                      detail: "Bought \(r.boughtAt.formatted(.dateTime.month(.abbreviated).day()))",
-                                      icon: "clock.arrow.circlepath", recordID: r.id))
-        }
-        for f in FoodDatabase.matchSaved(t, in: savedFoods, limit: 3) where !names.contains(f.name.lowercased()) {
-            names.insert(f.name.lowercased())
-            out.append(ListSuggestion(name: f.name, brand: f.brand, barcode: f.barcode,
-                                      detail: "\(f.servingLabel) · \(f.nutrients.kcal.whole) kcal", icon: "star"))
-        }
-        for w in FoodDatabase.shared.search(t, limit: 4) where !names.contains(w.name.lowercased()) {
-            names.insert(w.name.lowercased())
-            out.append(ListSuggestion(name: w.name, brand: "", barcode: "",
-                                      detail: "\(w.defaultPortion.l) · \(w.nutrients(grams: w.defaultPortion.g).kcal.whole) kcal",
-                                      icon: "leaf"))
-        }
-        return out
-    }
-
-    private func pickForList(_ s: ListSuggestion) {
-        ShoppingList.add(name: s.name, brand: s.brand, barcode: s.barcode, recordID: s.recordID, context: context)
-        try? context.save()
-        shoppingText = ""
-    }
-
-    private func addToList() {
-        let names = shoppingText.split(whereSeparator: { $0 == "," || $0 == "\n" }).map { String($0) }
-        for n in names {
-            let t = n.trimmingCharacters(in: .whitespaces)
-            ShoppingList.add(name: t.prefix(1).uppercased() + t.dropFirst(), context: context)
-        }
-        try? context.save()
-        shoppingText = ""
-    }
-
-    private func buy(_ s: ShoppingItem) {
-        let item = ShoppingList.bought(s, context: context)
-        toast.show("\(item.name) added to your food")
     }
 
     /// The words being typed, when it's a single item (a comma means a quick list: no suggestions).
@@ -739,5 +642,130 @@ enum KitchenSync {
     /// "Newer USDA data (2027) replaced your numbers" / "…replaced the saved data".
     static func adoptedNote(_ p: ProductInfo, wasCorrected: Bool) -> String {
         "Newer USDA data (\(DataAge.year(p.dataDate))) replaced \(wasCorrected ? "your numbers" : "the saved data")"
+    }
+}
+
+private struct ShoppingListView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(ToastCenter.self) private var toast
+    @Query private var savedFoods: [Food]
+    @Query(sort: \ShoppingItem.addedAt) private var shopping: [ShoppingItem]
+    @Query(sort: \PurchaseRecord.boughtAt, order: .reverse) private var purchases: [PurchaseRecord]
+    @State private var shoppingText = ""
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            List { shoppingSection }
+                .onChange(of: shoppingText) { _, text in
+                    if text.count == 2 {
+                        withAnimation { proxy.scrollTo("shoppingInputRow", anchor: .top) }
+                    }
+                }
+                .themedBackground()
+                .keyboardDoneButton()
+                .navigationTitle("Shopping List")
+        }
+    }
+
+    /// Things to buy: used-up items land here. Tick one when bought and it goes back into your food.
+    private var shoppingSection: some View {
+        Section {
+            ForEach(shopping) { s in
+                HStack(spacing: 12) {
+                    Button { buy(s) } label: {
+                        Image(systemName: "circle").font(.title2).foregroundStyle(Theme.fern)
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Bought \(s.name)")
+                    .accessibilityIdentifier("buy.\(s.name)")
+                    Text(s.brand.isEmpty ? s.name : "\(s.name) (\(s.brand))").lineLimit(2)
+                }
+                .swipeActions {
+                    Button("Delete", role: .destructive) { context.delete(s); try? context.save() }
+                }
+            }
+            HStack(spacing: 12) {
+                Image(systemName: "plus").font(.body.weight(.semibold)).foregroundStyle(Theme.fern).frame(width: 24)
+                TextField("Add to list", text: $shoppingText)
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.done)
+                    .onSubmit(addToList)
+                    .accessibilityIdentifier("shoppingInput")
+            }
+            .id("shoppingInputRow")
+            ForEach(shoppingSuggestions) { sug in
+                Button { pickForList(sug) } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: sug.icon).font(.subheadline).foregroundStyle(Theme.fern).frame(width: 24)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(sug.name).lineLimit(2)
+                            Text(sug.detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                        Spacer()
+                        Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(Theme.fern)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("listSuggestion.\(sug.name)")
+            }
+        }
+    }
+
+    private struct ListSuggestion: Identifiable {
+        var id: String { name.lowercased() }
+        let name: String, brand: String, barcode: String, detail: String, icon: String
+        var recordID: UUID?
+    }
+
+    /// While typing in Add to list: things you've bought before (so buying them again brings back their nutrition),
+    /// then your saved foods, then the USDA table: the same database as Log food and Add food.
+    private var shoppingSuggestions: [ListSuggestion] {
+        let t = shoppingText.trimmingCharacters(in: .whitespaces)
+        guard t.count >= 2, !t.contains(",") else { return [] }
+        let q = TextNorm.tokens(t)
+        var out: [ListSuggestion] = []
+        var names: Set<String> = Set(shopping.map { $0.name.lowercased() })
+        for r in purchases where out.count < 3 {
+            guard !names.contains(r.name.lowercased()),
+                  FoodDatabase.score(query: q, key: TextNorm.tokens(r.displayName)) >= 30 else { continue }
+            names.insert(r.name.lowercased())
+            out.append(ListSuggestion(name: r.name, brand: r.brand, barcode: r.barcode,
+                                      detail: "Bought \(r.boughtAt.formatted(.dateTime.month(.abbreviated).day()))",
+                                      icon: "clock.arrow.circlepath", recordID: r.id))
+        }
+        for f in FoodDatabase.matchSaved(t, in: savedFoods, limit: 3) where !names.contains(f.name.lowercased()) {
+            names.insert(f.name.lowercased())
+            out.append(ListSuggestion(name: f.name, brand: f.brand, barcode: f.barcode,
+                                      detail: "\(f.servingLabel) · \(f.nutrients.kcal.whole) kcal", icon: "star"))
+        }
+        for w in FoodDatabase.shared.search(t, limit: 4) where !names.contains(w.name.lowercased()) {
+            names.insert(w.name.lowercased())
+            out.append(ListSuggestion(name: w.name, brand: "", barcode: "",
+                                      detail: "\(w.defaultPortion.l) · \(w.nutrients(grams: w.defaultPortion.g).kcal.whole) kcal",
+                                      icon: "leaf"))
+        }
+        return out
+    }
+
+    private func pickForList(_ s: ListSuggestion) {
+        ShoppingList.add(name: s.name, brand: s.brand, barcode: s.barcode, recordID: s.recordID, context: context)
+        try? context.save()
+        shoppingText = ""
+    }
+
+    private func addToList() {
+        let names = shoppingText.split(whereSeparator: { $0 == "," || $0 == "\n" }).map { String($0) }
+        for n in names {
+            let t = n.trimmingCharacters(in: .whitespaces)
+            ShoppingList.add(name: t.prefix(1).uppercased() + t.dropFirst(), context: context)
+        }
+        try? context.save()
+        shoppingText = ""
+    }
+
+    private func buy(_ s: ShoppingItem) {
+        let item = ShoppingList.bought(s, context: context)
+        toast.show("\(item.name) added to your food")
     }
 }
