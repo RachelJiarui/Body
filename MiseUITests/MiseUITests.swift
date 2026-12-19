@@ -192,9 +192,66 @@ final class MiseUITests: XCTestCase {
         XCTAssertTrue(app.buttons["recipeSourceLink"].waitForExistence(timeout: 3) || app.links["recipeSourceLink"].exists,
                       "links back to the video")
         XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '@example'")).firstMatch.exists)
-        XCTAssertTrue(app.staticTexts["~2"].exists, "a guessed amount is marked")
+        XCTAssertTrue(app.buttons["ingredient.scallions"].label.contains("~2"), "a guessed amount is marked")
         app.swipeUp()
         XCTAssertTrue(app.staticTexts["Bake 12 minutes at 400°F."].waitForExistence(timeout: 3), "numbered steps")
+    }
+
+    /// Recipe ingredients show what you have; tapping one shows its matching key, which the dropdown changes;
+    /// "Not the same" undoes a match; Food items show their key too.
+    func testIngredientMatchingKeys() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-inMemory", "-seedDemo", "-tab", "meals"]
+        app.launch()
+        app.swipeUp()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Miso Butter Salmon'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+
+        let salmon = app.buttons["ingredient.salmon"]
+        XCTAssertTrue(salmon.waitForExistence(timeout: 3))
+        XCTAssertEqual(salmon.value as? String, "You have it")
+        XCTAssertTrue(salmon.label.contains("You have: Salmon fillet"), salmon.label)
+        XCTAssertTrue(app.staticTexts["Ingredients 5 · have 2"].exists, "header counts what you have")
+        let butter = app.buttons["ingredient.butter"]
+        XCTAssertEqual(butter.value as? String, "Not in Food")
+
+        // Tap → matching key → type to filter → pick.
+        butter.tap()
+        let link = app.buttons["matchKeyLink"]
+        XCTAssertTrue(link.waitForExistence(timeout: 3))
+        XCTAssertTrue(link.label.contains("butter"), link.label)
+        link.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 3))
+        search.tap()
+        search.typeText("hon")
+        let honey = app.buttons["key.honey"]
+        XCTAssertTrue(honey.waitForExistence(timeout: 3), "filtered to honey")
+        XCTAssertFalse(app.buttons["key.salmon"].exists, "filter hides other keys")
+        honey.tap()
+        XCTAssertTrue(app.buttons["matchKeyLink"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["matchKeyLink"].label.contains("honey"), app.buttons["matchKeyLink"].label)
+        XCTAssertTrue(app.buttons["matchKeyLink"].label.contains("Set by you"))
+        app.navigationBars.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["Ingredients 5 · have 3"].waitForExistence(timeout: 3))
+
+        // Not the same.
+        salmon.tap()
+        XCTAssertTrue(app.buttons["notTheSame"].waitForExistence(timeout: 3))
+        app.buttons["notTheSame"].tap()
+        XCTAssertTrue(app.staticTexts["Nothing in your Food matches"].waitForExistence(timeout: 3))
+        app.navigationBars.buttons["Done"].tap()
+        XCTAssertEqual(app.buttons["ingredient.salmon"].value as? String, "Not in Food")
+
+        // A Food item shows its key.
+        app.tabBars.buttons["Food"].tap()
+        let spinach = app.staticTexts["Baby spinach"].firstMatch
+        XCTAssertTrue(spinach.waitForExistence(timeout: 5))
+        spinach.tap()
+        let itemKey = app.buttons["matchKeyLink"]
+        XCTAssertTrue(itemKey.waitForExistence(timeout: 3))
+        XCTAssertTrue(itemKey.label.contains("spinach") && itemKey.label.contains("Automatic"), itemKey.label)
     }
 
     /// "What I have" orders saved recipes by how much of each is in Food, and says what's missing.
@@ -296,6 +353,19 @@ final class MiseUITests: XCTestCase {
             app.swipeDown()
             app.buttons.matching(NSPredicate(format: "label CONTAINS 'Miso Butter Salmon'")).firstMatch.tap()
             snap("saved-recipe-detail")
+            app.buttons["ingredient.butter"].tap()
+            _ = app.buttons["matchKeyLink"].waitForExistence(timeout: 3)
+            snap("ingredient-match-sheet")
+            app.buttons["matchKeyLink"].tap()
+            let search = app.searchFields.firstMatch
+            _ = search.waitForExistence(timeout: 3)
+            search.tap()
+            search.typeText("but")
+            sleep(1)
+            snap("match-key-picker")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            app.navigationBars.buttons["Done"].tap()
             app.swipeUp()
             snap("saved-recipe-steps")
             app.navigationBars.buttons.element(boundBy: 0).tap()

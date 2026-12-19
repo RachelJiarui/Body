@@ -15,10 +15,14 @@ struct SavedRecipesSection: View {
     @Environment(AppSettings.self) private var settings
     @Query(sort: \RecipeImport.createdAt) private var imports: [RecipeImport]
     @Query private var kitchen: [FridgeItem]
+    @Query private var cache: [MatchKey]
+    @Query private var never: [NeverMatch]
     /// Order by what's in Food instead of newest first. Remembered between launches.
     @AppStorage("savedRecipes.byKitchen") private var byKitchen = false
 
-    private var ranked: [RecipeRanker.Match] { RecipeRanker.rank(recipes, kitchen: kitchen) }
+    private var ranked: [RecipeRanker.Match] {
+        RecipeRanker.rank(recipes, kitchen: kitchen, index: MatchIndex(cache: cache, never: never))
+    }
 
     var body: some View {
         Section {

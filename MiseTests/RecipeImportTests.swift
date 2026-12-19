@@ -149,7 +149,7 @@ final class RecipeAssemblyTests: XCTestCase {
     }
 
     func testSavedRecipeFactory() throws {
-        let json = #"{"is_recipe":true,"name":" Garlic Eggs ","servings":40,"servings_stated":false,"notes":"Oil amount guessed.","steps":["Fry the eggs.","Add garlic."],"ingredients":[{"name":"eggs","amount":"2 large","amount_stated":true,"kcal":999,"protein_g":0,"fiber_g":0,"sugar_g":0,"sodium_mg":0,"potassium_mg":0},{"name":"chili crisp","amount":"1 tbsp","amount_stated":true,"kcal":90,"protein_g":1,"fiber_g":0,"sugar_g":0,"sodium_mg":200,"potassium_mg":10},{"name":"olive oil","amount":"1 tbsp","amount_stated":false,"kcal":119,"protein_g":0,"fiber_g":0,"sugar_g":0,"sodium_mg":0,"potassium_mg":0}]}"#
+        let json = #"{"is_recipe":true,"name":" Garlic Eggs ","servings":40,"servings_stated":false,"notes":"Oil amount guessed.","steps":["Fry the eggs.","Add garlic."],"ingredients":[{"name":"eggs","amount":"2 large","amount_stated":true,"key":"egg","kcal":999,"protein_g":0,"fiber_g":0,"sugar_g":0,"sodium_mg":0,"potassium_mg":0},{"name":"chili crisp","amount":"1 tbsp","amount_stated":true,"key":"chili crisp","kcal":90,"protein_g":1,"fiber_g":0,"sugar_g":0,"sodium_mg":200,"potassium_mg":10},{"name":"olive oil","amount":"1 tbsp","amount_stated":false,"key":"olive oil","kcal":119,"protein_g":0,"fiber_g":0,"sugar_g":0,"sodium_mg":0,"potassium_mg":0}]}"#
         let recipe = try JSONDecoder().decode(AIRecipe.self, from: Data(json.utf8))
         let meal = SavedRecipeFactory.make(from: recipe)
         XCTAssertEqual(meal.name, "Garlic Eggs")
@@ -449,16 +449,16 @@ final class RecipeRankerTests: XCTestCase {
 
     func testMatchingIsStricterThanOneSharedWord() {
         let items = kitchen(["Chicken breast", "Extra virgin olive oil", "Fage 0% Greek Yogurt", "Heavy cream", "Green onions", "Garlic powder"])
-        XCTAssertNil(RecipeRanker.item(for: "chicken broth", in: items), "broth isn't the breast you have")
-        XCTAssertNil(RecipeRanker.item(for: "chicken thighs", in: items))
-        XCTAssertEqual(RecipeRanker.item(for: "Boneless skinless chicken breasts", in: items)?.name, "Chicken breast")
-        XCTAssertEqual(RecipeRanker.item(for: "olive oil", in: items)?.name, "Extra virgin olive oil")
-        XCTAssertEqual(RecipeRanker.item(for: "oil", in: items)?.name, "Extra virgin olive oil", "any oil will do for 'oil'")
-        XCTAssertNil(RecipeRanker.item(for: "sesame oil", in: items))
-        XCTAssertEqual(RecipeRanker.item(for: "Greek yogurt", in: items)?.name, "Fage 0% Greek Yogurt")
-        XCTAssertEqual(RecipeRanker.item(for: "Double cream", in: items)?.name, "Heavy cream", "UK and US names")
-        XCTAssertEqual(RecipeRanker.item(for: "spring onions", in: items)?.name, "Green onions")
-        XCTAssertNil(RecipeRanker.item(for: "garlic cloves", in: items), "garlic powder isn't fresh cloves")
+        XCTAssertNil(MatchIndex().match("chicken broth", in: items)?.item, "broth isn't the breast you have")
+        XCTAssertNil(MatchIndex().match("chicken thighs", in: items)?.item)
+        XCTAssertEqual(MatchIndex().match("Boneless skinless chicken breasts", in: items)?.item.name, "Chicken breast")
+        XCTAssertEqual(MatchIndex().match("olive oil", in: items)?.item.name, "Extra virgin olive oil")
+        XCTAssertEqual(MatchIndex().match("oil", in: items)?.item.name, "Extra virgin olive oil", "any oil will do for 'oil'")
+        XCTAssertNil(MatchIndex().match("sesame oil", in: items)?.item)
+        XCTAssertEqual(MatchIndex().match("Greek yogurt", in: items)?.item.name, "Fage 0% Greek Yogurt")
+        XCTAssertEqual(MatchIndex().match("Double cream", in: items)?.item.name, "Heavy cream", "UK and US names")
+        XCTAssertEqual(MatchIndex().match("spring onions", in: items)?.item.name, "Green onions")
+        XCTAssertNil(MatchIndex().match("garlic cloves", in: items)?.item, "garlic powder isn't fresh cloves")
     }
 
     func testStaplesDontCountAndUsedUpItemsArentOnHand() {

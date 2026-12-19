@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		012F5C3EB1AA26E7E8CA6B19 /* LikedFoods.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C6E04C5234623AE8A9BB11 /* LikedFoods.swift */; };
+		0886707370773104AC9DCCE2 /* FoodKeysTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E704EEB25F026FB8DE52C43E /* FoodKeysTests.swift */; };
 		1001D0C46371D1997667D659 /* VideoReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFC9B18FFF8496BEF68F446E /* VideoReader.swift */; };
 		1347246DF8FFFF78BD733795 /* RecipeRanker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50915A4902369C4EC6F7BEB /* RecipeRanker.swift */; };
 		149D0180EF3145BCAA73DBCF /* RecipeImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B337C3C3832BDC459776CE3 /* RecipeImporter.swift */; };
@@ -17,6 +18,7 @@
 		2B6F8E79718F12D6FD1D0B7E /* BodyShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0A64C0F2277001CE30AAA3DC /* BodyShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		2C55A8FF5F9118F268C0FCA5 /* MiseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39134D2762D97F1DF2AF1C96 /* MiseTests.swift */; };
 		2FBBEDDA820658F6C4255051 /* PurchaseHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9FDF52BA2A529CE22BA465B /* PurchaseHistoryView.swift */; };
+		34A00D8A605DF4352FBCA218 /* MatchingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBC24D6C86891A28939B9C41 /* MatchingViews.swift */; };
 		36B63F5EBD4CF337B49DA07F /* MealsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37AFAD91DED1A6B7B1BC93F3 /* MealsView.swift */; };
 		46E47BD1987B265867F0428B /* RecipeImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CB065C61B4F27B0D51DFA15 /* RecipeImportTests.swift */; };
 		4A39AE53703062B941F83FBF /* RecipeInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = E462886780E0A70718A055A5 /* RecipeInbox.swift */; };
@@ -38,6 +40,7 @@
 		D48BA334F07A9E9F6EE1053B /* AddFoodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76DE155EB0DCDECFC1B516FD /* AddFoodView.swift */; };
 		D90AE39F9C6EE7A4C6B3D4E0 /* Journal.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE4A0CF16136AE4EC75CA06B /* Journal.swift */; };
 		E1F12AC7ACFD2AD7351D6E02 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13621110029591CC196C3299 /* Settings.swift */; };
+		E599774B0A82FC7D23F25ADB /* FoodKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ED7FB478B2B485BC784A6AF /* FoodKeys.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -99,17 +102,20 @@
 		7F2B7EAD942D59CDF181F3DC /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		82CF6F4987C5359D27212CAA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		84E3111959EC602803A2E9AC /* SavedRecipesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedRecipesViews.swift; sourceTree = "<group>"; };
+		8ED7FB478B2B485BC784A6AF /* FoodKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodKeys.swift; sourceTree = "<group>"; };
 		990672DC85A3C6CA8397AA71 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		9F1422CB78F92AC73E75CB8E /* FridgeLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FridgeLogic.swift; sourceTree = "<group>"; };
 		A04879F192F30AF64AA2B6FA /* RecipeSources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSources.swift; sourceTree = "<group>"; };
 		AA30BF08A73159C6D33A157E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		ACA648CFB303D1DBFDB3FCD0 /* MiseTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MiseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BBC24D6C86891A28939B9C41 /* MatchingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchingViews.swift; sourceTree = "<group>"; };
 		BF35397FFE2C1996E89A9E09 /* whole_foods.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = whole_foods.json; sourceTree = "<group>"; };
 		C8066E2ABC2CBEB7FA61D73A /* BarcodeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarcodeService.swift; sourceTree = "<group>"; };
 		D5121447678B3A59F781A28C /* MiseUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MiseUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D52886A5B86F2A055FC2EEBA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		DFC9B18FFF8496BEF68F446E /* VideoReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoReader.swift; sourceTree = "<group>"; };
 		E462886780E0A70718A055A5 /* RecipeInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeInbox.swift; sourceTree = "<group>"; };
+		E704EEB25F026FB8DE52C43E /* FoodKeysTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodKeysTests.swift; sourceTree = "<group>"; };
 		EAD980A72453799DA84BE2C1 /* Mise.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Mise.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EE4A0CF16136AE4EC75CA06B /* Journal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Journal.swift; sourceTree = "<group>"; };
 		F50915A4902369C4EC6F7BEB /* RecipeRanker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeRanker.swift; sourceTree = "<group>"; };
@@ -170,6 +176,7 @@
 				F7431A5FC41199DBC68CF17C /* AIService.swift */,
 				C8066E2ABC2CBEB7FA61D73A /* BarcodeService.swift */,
 				FB7B326914E05D88A044DFAB /* FoodDatabase.swift */,
+				8ED7FB478B2B485BC784A6AF /* FoodKeys.swift */,
 				9F1422CB78F92AC73E75CB8E /* FridgeLogic.swift */,
 				EE4A0CF16136AE4EC75CA06B /* Journal.swift */,
 				18C6E04C5234623AE8A9BB11 /* LikedFoods.swift */,
@@ -196,6 +203,7 @@
 				7F2B7EAD942D59CDF181F3DC /* Components.swift */,
 				641471A04DFE1AF152361FBD /* FoodEditorView.swift */,
 				30471E0F8AC0188F35B23227 /* FridgeView.swift */,
+				BBC24D6C86891A28939B9C41 /* MatchingViews.swift */,
 				37AFAD91DED1A6B7B1BC93F3 /* MealsView.swift */,
 				6BDAA7F1069B1D3D84C26A68 /* MeView.swift */,
 				F9FDF52BA2A529CE22BA465B /* PurchaseHistoryView.swift */,
@@ -216,6 +224,7 @@
 		F17509A0BB6DD50FAA4B9E2C /* MiseTests */ = {
 			isa = PBXGroup;
 			children = (
+				E704EEB25F026FB8DE52C43E /* FoodKeysTests.swift */,
 				39134D2762D97F1DF2AF1C96 /* MiseTests.swift */,
 				2CB065C61B4F27B0D51DFA15 /* RecipeImportTests.swift */,
 			);
@@ -400,10 +409,12 @@
 				286DA343089373967972A949 /* Components.swift in Sources */,
 				5507F68742B4708635F96E28 /* FoodDatabase.swift in Sources */,
 				7F3C122D688802B799DC8021 /* FoodEditorView.swift in Sources */,
+				E599774B0A82FC7D23F25ADB /* FoodKeys.swift in Sources */,
 				61373FC97F70AE294E7DA21A /* FridgeLogic.swift in Sources */,
 				4DAC9A0197B5900A2F9C44E8 /* FridgeView.swift in Sources */,
 				D90AE39F9C6EE7A4C6B3D4E0 /* Journal.swift in Sources */,
 				012F5C3EB1AA26E7E8CA6B19 /* LikedFoods.swift in Sources */,
+				34A00D8A605DF4352FBCA218 /* MatchingViews.swift in Sources */,
 				A98928DFFF8AF9A2269F3D10 /* MeView.swift in Sources */,
 				36B63F5EBD4CF337B49DA07F /* MealsView.swift in Sources */,
 				9D2AF86DB0F5FFA2C13C321E /* MiseApp.swift in Sources */,
@@ -424,6 +435,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0886707370773104AC9DCCE2 /* FoodKeysTests.swift in Sources */,
 				2C55A8FF5F9118F268C0FCA5 /* MiseTests.swift in Sources */,
 				46E47BD1987B265867F0428B /* RecipeImportTests.swift in Sources */,
 			);

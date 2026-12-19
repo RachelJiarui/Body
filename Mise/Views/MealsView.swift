@@ -164,6 +164,12 @@ struct MealDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(ToastCenter.self) private var toast
     @State private var editing = false
+    @State private var inspecting: Ingredient?
+    @Query private var kitchen: [FridgeItem]
+    @Query private var cache: [MatchKey]
+    @Query private var never: [NeverMatch]
+
+    private var index: MatchIndex { MatchIndex(cache: cache, never: never) }
 
     var body: some View {
         List {
@@ -176,8 +182,30 @@ struct MealDetailView: View {
                 SectionTitle(meal.servings == 1 ? "Per meal" : "Per serving · makes \(meal.servingsGuessed ? "~" : "")\(meal.servings)")
             }
             Section {
-                ForEach(meal.ingredients) { ing in ingredientLine(ing) }
-            } header: { SectionTitle("Ingredients", count: meal.isSavedRecipe ? meal.ingredients.count : nil) }
+                let idx = index
+                let rows = meal.ingredients.map { ing in
+                    (ing: ing, staple: FoodKeys.isStaple(key: idx.key(for: ing.name)), match: idx.match(ing.name, in: kitchen))
+                }
+                ForEach(rows, id: \.ing.id) { r in
+                    Button { inspecting = r.ing } label: {
+                        MatchedIngredientRow(ing: r.ing, match: r.staple ? nil : r.match, staple: r.staple)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("ingredient.\(r.ing.name)")
+                    .contextMenu {
+                        if let m = r.match, !r.staple {
+                            Button("Not the same as \(m.item.name)", systemImage: "xmark.circle") {
+                                MatchCache.neverMatch(ingredient: r.ing.name, item: m.item.name, context: context)
+                            }
+                        }
+                        Button("Matching key…", systemImage: "key") { inspecting = r.ing }
+                    }
+                }
+            } header: {
+                let countable = meal.ingredients.filter { !FoodKeys.isStaple(key: index.key(for: $0.name)) }
+                let have = countable.filter { index.match($0.name, in: kitchen) != nil }.count
+                SectionTitle("Ingredients \(meal.ingredients.count) · have \(have)")
+            }
             if meal.isSavedRecipe && !meal.stepList.isEmpty {
                 Section { NumberedSteps(steps: meal.stepList) } header: { SectionTitle("Steps") }
             } else if !meal.steps.isEmpty {
@@ -216,6 +244,7 @@ struct MealDetailView: View {
             }
         }
         .sheet(isPresented: $editing) { NavigationStack { MealEditorView(meal: meal) } }
+        .sheet(item: $inspecting) { IngredientMatchSheet(ing: $0) }
     }
 }
 

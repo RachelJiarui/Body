@@ -21,7 +21,7 @@ struct MiseApp: App {
     /// group container. `-inMemory` gives UI tests a clean, throwaway store.
     static let container: ModelContainer = {
         let schema = Schema([Food.self, LogEntry.self, FridgeItem.self, PurchaseRecord.self, ShoppingItem.self, Meal.self,
-                             WeightEntry.self, RecipeImport.self])
+                             WeightEntry.self, RecipeImport.self, MatchKey.self, NeverMatch.self])
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: ProcessInfo.processInfo.arguments.contains("-inMemory"),
                                         groupContainer: .none)
         do {
@@ -65,6 +65,7 @@ struct RootView: View {
             Reminders.refresh(context: context)
             // Recipes shared from TikTok / Instagram while the app was closed.
             RecipeImporter.shared.resume(context: context, settings: settings)
+            MatchCache.sync(context: context)
         }
         .task {
             #if DEBUG
@@ -75,6 +76,7 @@ struct RootView: View {
             NutrientUpgrade.runOnce(context: context)
             RecipeImporter.shared.onMessage = { [toast] in toast.show($0) }
             RecipeImporter.shared.resume(context: context, settings: settings)
+            MatchCache.sync(context: context)
             #if DEBUG
             if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-tab"),
                i + 1 < ProcessInfo.processInfo.arguments.count,
@@ -125,11 +127,11 @@ enum DemoData {
         let recipe = SavedRecipeFactory.make(from: AIRecipe(
             is_recipe: true, name: "Miso Butter Salmon", servings: 2, servings_stated: true,
             ingredients: [
-                .init(name: "salmon", amount: "2 fillets (300 g)", amount_stated: true, kcal: 624, protein_g: 61, fiber_g: 0, sugar_g: 0, sodium_mg: 177, potassium_mg: 1100),
-                .init(name: "white miso", amount: "1 tbsp", amount_stated: true, kcal: 34, protein_g: 2, fiber_g: 1, sugar_g: 1, sodium_mg: 630, potassium_mg: 36),
-                .init(name: "butter", amount: "2 tbsp", amount_stated: true, kcal: 204, protein_g: 0, fiber_g: 0, sugar_g: 0, sodium_mg: 182, potassium_mg: 7),
-                .init(name: "honey", amount: "1 tsp", amount_stated: true, kcal: 21, protein_g: 0, fiber_g: 0, sugar_g: 6, sodium_mg: 0, potassium_mg: 4),
-                .init(name: "scallions", amount: "2", amount_stated: false, kcal: 10, protein_g: 1, fiber_g: 1, sugar_g: 1, sodium_mg: 5, potassium_mg: 83),
+                .init(name: "salmon", amount: "2 fillets (300 g)", amount_stated: true, key: "salmon", kcal: 624, protein_g: 61, fiber_g: 0, sugar_g: 0, sodium_mg: 177, potassium_mg: 1100),
+                .init(name: "white miso", amount: "1 tbsp", amount_stated: true, key: "miso", kcal: 34, protein_g: 2, fiber_g: 1, sugar_g: 1, sodium_mg: 630, potassium_mg: 36),
+                .init(name: "butter", amount: "2 tbsp", amount_stated: true, key: "butter", kcal: 204, protein_g: 0, fiber_g: 0, sugar_g: 0, sodium_mg: 182, potassium_mg: 7),
+                .init(name: "honey", amount: "1 tsp", amount_stated: true, key: "honey", kcal: 21, protein_g: 0, fiber_g: 0, sugar_g: 6, sodium_mg: 0, potassium_mg: 4),
+                .init(name: "scallions", amount: "2", amount_stated: false, key: "scallion", kcal: 10, protein_g: 1, fiber_g: 1, sugar_g: 1, sodium_mg: 5, potassium_mg: 83),
             ],
             steps: ["Mix the miso, softened butter and honey.", "Spread it over the salmon.", "Bake 12 minutes at 400°F.", "Top with sliced scallions."],
             notes: "The scallion amount was guessed."))
@@ -141,11 +143,11 @@ enum DemoData {
         let eggs = SavedRecipeFactory.make(from: AIRecipe(
             is_recipe: true, name: "Garlic Spinach Eggs", servings: 1, servings_stated: true,
             ingredients: [
-                .init(name: "Eggs", amount: "2 large", amount_stated: true, kcal: 143, protein_g: 12.6, fiber_g: 0, sugar_g: 0.4, sodium_mg: 142, potassium_mg: 138),
-                .init(name: "Spinach", amount: "2 cups", amount_stated: true, kcal: 14, protein_g: 1.7, fiber_g: 1.3, sugar_g: 0.3, sodium_mg: 47, potassium_mg: 334),
-                .init(name: "Garlic", amount: "2 cloves", amount_stated: true, kcal: 9, protein_g: 0.4, fiber_g: 0.1, sugar_g: 0, sodium_mg: 1, potassium_mg: 24),
-                .init(name: "Olive oil", amount: "1 tsp", amount_stated: true, kcal: 40, protein_g: 0, fiber_g: 0, sugar_g: 0, sodium_mg: 0, potassium_mg: 0),
-                .init(name: "Salt", amount: "to taste", amount_stated: true, kcal: 0, protein_g: 0, fiber_g: 0, sugar_g: 0, sodium_mg: 0, potassium_mg: 0),
+                .init(name: "Eggs", amount: "2 large", amount_stated: true, key: "egg", kcal: 143, protein_g: 12.6, fiber_g: 0, sugar_g: 0.4, sodium_mg: 142, potassium_mg: 138),
+                .init(name: "Spinach", amount: "2 cups", amount_stated: true, key: "spinach", kcal: 14, protein_g: 1.7, fiber_g: 1.3, sugar_g: 0.3, sodium_mg: 47, potassium_mg: 334),
+                .init(name: "Garlic", amount: "2 cloves", amount_stated: true, key: "garlic", kcal: 9, protein_g: 0.4, fiber_g: 0.1, sugar_g: 0, sodium_mg: 1, potassium_mg: 24),
+                .init(name: "Olive oil", amount: "1 tsp", amount_stated: true, key: "olive oil", kcal: 40, protein_g: 0, fiber_g: 0, sugar_g: 0, sodium_mg: 0, potassium_mg: 0),
+                .init(name: "Salt", amount: "to taste", amount_stated: true, key: "salt", kcal: 0, protein_g: 0, fiber_g: 0, sugar_g: 0, sodium_mg: 0, potassium_mg: 0),
             ],
             steps: ["Warm the oil and garlic.", "Wilt the spinach.", "Add the eggs and scramble."], notes: ""))
         eggs.sourceURL = "https://www.instagram.com/p/EXAMPLE1/"
