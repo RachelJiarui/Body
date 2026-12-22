@@ -153,7 +153,6 @@ enum DemoData {
         eggs.sourceURL = "https://www.instagram.com/p/EXAMPLE1/"
         eggs.sourcePlatform = RecipePlatform.instagram.rawValue
         eggs.sourceAuthor = "example"
-        eggs.createdAt = .now.addingTimeInterval(-86400)
         context.insert(eggs)
 
         let fridge: [(String, Int, Int, Int)] = [

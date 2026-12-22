@@ -180,12 +180,9 @@ final class MiseUITests: XCTestCase {
         app.launchArguments = ["-inMemory", "-seedDemo", "-tab", "meals"]
         app.launch()
         app.swipeUp()
-        let order = app.segmentedControls["recipeOrder"]
-        XCTAssertTrue(order.waitForExistence(timeout: 5))
-        order.buttons["Newest"].tap()   // the order is remembered between runs
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Miso Butter Salmon'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
-        XCTAssertTrue(row.label.contains("5 ingredients") && row.label.contains("serves 2"), row.label)
+        XCTAssertTrue(row.label.contains("Have 2 of 5"), row.label)
         XCTAssertTrue(row.label.contains(#/~[0-9]+ kcal · 32 g protein per serving/#), row.label)
         XCTAssertFalse(row.label.contains("@example"), row.label)
         row.tap()
@@ -254,29 +251,81 @@ final class MiseUITests: XCTestCase {
         XCTAssertTrue(itemKey.label.contains("spinach") && itemKey.label.contains("Automatic"), itemKey.label)
     }
 
-    /// "What I have" orders saved recipes by how much of each is in Food, and says what's missing.
-    func testSortSavedRecipesByWhatIHave() {
+    /// With nothing typed, saved recipes are ordered by how much of each is in Food, and say what's missing.
+    func testSavedRecipesOrderedByWhatIHave() {
         let app = XCUIApplication()
         app.launchArguments = ["-inMemory", "-seedDemo", "-tab", "meals"]
         app.launch()
-        app.swipeUp()
-        let order = app.segmentedControls["recipeOrder"]
-        XCTAssertTrue(order.waitForExistence(timeout: 5))
-        // The choice is remembered in UserDefaults, which outlive -inMemory runs (and a launch-argument override
-        // would pin it), so start from "Newest" by tapping it.
-        order.buttons["Newest"].tap()
-        let sort = order.buttons["What I have"]
+        XCTAssertFalse(app.segmentedControls["recipeOrder"].exists, "no Newest / What I have switch")
+        let first = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Garlic Spinach Eggs'")).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
         func recipeRows() -> [String] {
             app.buttons.allElementsBoundByIndex.map(\.label).filter { $0.contains("Miso Butter Salmon") || $0.contains("Garlic Spinach Eggs") }
         }
-        XCTAssertTrue(recipeRows().first?.contains("Miso Butter Salmon") == true, "newest first by default: \(recipeRows())")
-        sort.tap()
         let rows = recipeRows()
         XCTAssertTrue(rows.first?.contains("Garlic Spinach Eggs") == true, "\(rows)")
         XCTAssertTrue(rows.first?.contains("Have 3 of 4") == true, "\(rows)")
         XCTAssertTrue(rows.first?.contains("need garlic") == true, "\(rows)")
         XCTAssertTrue(rows.last?.contains(#/~[0-9]+ kcal · 32 g protein per serving/#) == true, "\(rows)")
         XCTAssertTrue(rows.last?.contains("Have 2 of 5") == true, "\(rows)")
+    }
+
+    /// Search by name or ingredient, read numbers out of the text, filter by ingredient and protein, and sort.
+    func testRecipeSearch() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-inMemory", "-seedDemo", "-tab", "meals"]
+        app.launch()
+        func row(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch }
+        XCTAssertTrue(row("Miso Butter Salmon").waitForExistence(timeout: 5))
+
+        // By ingredient word: finds the saved recipe and my meal that use spinach, and says why.
+        let search = app.searchFields.firstMatch
+        search.tap()
+        search.typeText("spinach")
+        XCTAssertTrue(app.staticTexts["3 recipes"].waitForExistence(timeout: 3))
+        XCTAssertTrue(row("Garlic Spinach Eggs").exists)
+        XCTAssertTrue(row("Seared Salmon, Spinach & Rice").exists, "my meals are searched too")
+        XCTAssertFalse(row("Miso Butter Salmon").exists)
+
+        // Typed numbers become limits and are said back.
+        search.typeText(" under 300 cal")
+        XCTAssertTrue(app.staticTexts["2 recipes · ≤ 300 kcal"].waitForExistence(timeout: 3) ||
+                      app.staticTexts["1 recipe · ≤ 300 kcal"].exists)
+        XCTAssertTrue(row("Garlic Spinach Eggs").exists)
+
+        // A typed food turns into an ingredient filter.
+        let clear = search.buttons["Clear text"]
+        if clear.exists { clear.tap() } else { search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 30)) }
+        search.typeText("salm")
+        let suggestion = app.buttons["suggest.salmon fillet"]
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 3))
+        suggestion.tap()
+        XCTAssertTrue(app.buttons["filter.ingredients"].firstMatch.label.contains("Salmon"), app.buttons["filter.ingredients"].firstMatch.label)
+        XCTAssertTrue(row("Miso Butter Salmon").waitForExistence(timeout: 3))
+        XCTAssertTrue(row("Miso Butter Salmon").label.contains("With salmon"), row("Miso Butter Salmon").label)
+        XCTAssertFalse(row("Garlic Spinach Eggs").exists)
+
+        // Protein filter with a live count.
+        app.buttons["filter.clear"].tap()
+        if app.buttons["Cancel"].exists { app.buttons["Cancel"].tap() }
+        app.buttons["filter.protein"].firstMatch.tap()
+        app.buttons["preset.30 g+"].tap()
+        XCTAssertTrue(app.buttons["showRecipes"].label.contains("2 recipes"), app.buttons["showRecipes"].label)
+        app.buttons["showRecipes"].tap()
+        XCTAssertTrue(row("Miso Butter Salmon").waitForExistence(timeout: 3))
+        XCTAssertFalse(row("Garlic Spinach Eggs").exists)
+        XCTAssertTrue(app.buttons["filter.protein"].firstMatch.label.contains("30"), app.buttons["filter.protein"].firstMatch.label)
+
+        // Ingredient picker: foods from Food with recipe counts.
+        app.buttons["filter.clear"].tap()
+        app.buttons["filter.ingredients"].firstMatch.tap()
+        let eggs = app.buttons["pick.Pasture-raised eggs"]
+        XCTAssertTrue(eggs.waitForExistence(timeout: 3))
+        XCTAssertTrue(eggs.label.contains("recipe"), eggs.label)
+        eggs.tap()
+        app.buttons["showRecipes"].tap()
+        XCTAssertTrue(row("Garlic Spinach Eggs").waitForExistence(timeout: 3))
+        XCTAssertFalse(row("Miso Butter Salmon").exists)
     }
 
     /// Paste a link → an import row appears in Saved Recipes (it reads, or explains what's missing).
@@ -342,15 +391,16 @@ final class MiseUITests: XCTestCase {
         defer {
             app.buttons["Done"].firstMatch.tap()
             app.tabBars.buttons["Meals"].tap()
-            app.swipeUp()
-            app.segmentedControls["recipeOrder"].buttons["Newest"].tap()
             Thread.sleep(forTimeInterval: 1)
             snap("meals-saved-recipes")
-            app.segmentedControls["recipeOrder"].buttons["What I have"].tap()
+            app.buttons["filter.ingredients"].firstMatch.tap()
             Thread.sleep(forTimeInterval: 1)
-            snap("meals-saved-recipes-by-kitchen")
-            app.segmentedControls["recipeOrder"].buttons["Newest"].tap()
-            app.swipeDown()
+            snap("meals-ingredient-picker")
+            app.buttons["Done"].firstMatch.tap()
+            app.buttons["filter.calories"].firstMatch.tap()
+            Thread.sleep(forTimeInterval: 1)
+            snap("meals-calorie-filter")
+            app.buttons["Done"].firstMatch.tap()
             app.buttons.matching(NSPredicate(format: "label CONTAINS 'Miso Butter Salmon'")).firstMatch.tap()
             snap("saved-recipe-detail")
             app.buttons["ingredient.butter"].tap()
@@ -373,6 +423,11 @@ final class MiseUITests: XCTestCase {
             app.navigationBars.buttons["Add"].tap()
             app.buttons["Save recipe from link"].tap()
             snap("save-recipe-sheet")
+            app.buttons["Cancel"].firstMatch.tap()
+            app.searchFields.firstMatch.tap()
+            app.searchFields.firstMatch.typeText("spinach under 400 cal")
+            Thread.sleep(forTimeInterval: 1)
+            snap("meals-search")
         }
         let field = app.textFields["likedInput"]
         field.tap()

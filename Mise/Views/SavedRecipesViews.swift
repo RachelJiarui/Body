@@ -5,9 +5,10 @@ import UniformTypeIdentifiers
 
 // MARK: - Section in the Meals tab
 
-/// Recipes saved from TikTok, Instagram or the web, plus any still being read.
+/// Recipes saved from TikTok, Instagram or the web, plus any still being read. Ordered by the filter bar's sort
+/// (Best match = most of the recipe already in Food).
 struct SavedRecipesSection: View {
-    let recipes: [Meal]
+    let hits: [RecipeSearch.Hit]
     @Binding var fixing: RecipeImport?
     var ideasBusy = false
     var onPasteLink: () -> Void
@@ -17,50 +18,28 @@ struct SavedRecipesSection: View {
     @Environment(AppSettings.self) private var settings
     @Query(sort: \RecipeImport.createdAt) private var imports: [RecipeImport]
     @Query private var kitchen: [FridgeItem]
-    @Query private var cache: [MatchKey]
-    @Query private var never: [NeverMatch]
-    /// Order by what's in Food instead of newest first. Remembered between launches.
-    @AppStorage("savedRecipes.byKitchen") private var byKitchen = false
     @State private var showingIdeasPicker = false
-
-    private var ranked: [RecipeRanker.Match] {
-        RecipeRanker.rank(recipes, kitchen: kitchen, index: MatchIndex(cache: cache, never: never))
-    }
 
     var body: some View {
         Section {
             ForEach(imports) { job in importRow(job) }
-            if recipes.isEmpty && imports.isEmpty {
+            if hits.isEmpty && imports.isEmpty {
                 Button(action: onPasteLink) {
                     Label("Paste a TikTok or Instagram link", systemImage: "link")
                         .font(.body.weight(.medium)).foregroundStyle(Theme.fern)
                 }
                 .accessibilityIdentifier("savedRecipesEmpty")
             }
-            if !recipes.isEmpty {
-                Picker("Order", selection: Binding(get: { byKitchen }, set: { v in withAnimation(.snappy) { byKitchen = v } })) {
-                    Text("Newest").tag(false)
-                    Label("What I have", systemImage: "refrigerator").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("recipeOrder")
-                .accessibilityHint("What I have orders recipes by how many of their ingredients are in Food")
+            ForEach(hits) { hit in
+                NavigationLink(value: hit.meal) { RecipeRow(hit: hit) }
             }
-            if byKitchen {
-                let list = ranked
-                ForEach(list) { m in
-                    NavigationLink(value: m.meal) { recipeRow(m.meal, match: m) }
-                }
-                .onDelete { idx in delete(idx.map { list[$0].meal }) }
-            } else {
-                ForEach(recipes) { meal in
-                    NavigationLink(value: meal) { recipeRow(meal, match: nil) }
-                }
-                .onDelete { idx in delete(idx.map { recipes[$0] }) }
+            .onDelete { idx in
+                for i in idx { context.delete(hits[i].meal) }
+                try? context.save()
             }
         } header: {
             HStack(spacing: 8) {
-                SectionTitle("Saved Recipes", count: recipes.isEmpty ? nil : recipes.count)
+                SectionTitle("Saved Recipes", count: hits.isEmpty ? nil : hits.count)
                 if let onSuggestIdeas {
                     Button {
                         showingIdeasPicker = true
@@ -94,52 +73,6 @@ struct SavedRecipesSection: View {
                 }
             }
         }
-    }
-
-    private func delete(_ meals: [Meal]) {
-        for m in meals { context.delete(m) }
-        try? context.save()
-    }
-
-    private func recipeRow(_ meal: Meal, match: RecipeRanker.Match?) -> some View {
-        HStack(spacing: 12) {
-            RecipeThumbnail(data: meal.thumbnail, platform: meal.platform, size: 48)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(meal.name).lineLimit(2)
-                let serving = meal.perServing
-                let prefix = meal.hasEstimates ? "~" : ""
-                Text("\(prefix)\(serving.kcal.whole) kcal · \(Fmt.macro(serving.protein)) g protein per serving")
-                    .font(.subheadline).fontDesign(.rounded).monospacedDigit()
-                    .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                if let match {
-                    kitchenLine(match)
-                } else {
-                    Text(recipeSubtitle(meal)).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                }
-            }
-            Spacer(minLength: 4)
-        }
-    }
-
-    /// "Have 5 of 7 · need cream, basil", or a fern "Have everything".
-    @ViewBuilder
-    private func kitchenLine(_ m: RecipeRanker.Match) -> some View {
-        if m.total > 0 && m.missing.isEmpty {
-            Label("Have everything", systemImage: "refrigerator.fill")
-                .font(.caption.weight(.semibold)).foregroundStyle(Theme.fern)
-        } else {
-            (Text("Have \(m.have.count) of \(m.total)").fontWeight(.semibold).foregroundStyle(m.have.isEmpty ? Color.secondary : Theme.fern)
-             + Text(m.missing.isEmpty ? "" : " · need " + m.missing.map { $0.lowercased() }.joined(separator: ", ")).foregroundStyle(.secondary))
-                .font(.caption).lineLimit(2)
-        }
-    }
-
-    private func recipeSubtitle(_ meal: Meal) -> String {
-        var parts: [String] = []
-        if meal.platform == .web, !meal.sourceAuthor.isEmpty { parts.append(meal.sourceAuthor) }
-        parts.append("\(meal.ingredients.count) ingredients")
-        parts.append("serves \(meal.servingsGuessed ? "~" : "")\(meal.servings)")
-        return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     @ViewBuilder
@@ -179,6 +112,8 @@ struct RecipeThumbnail: View {
     let data: Data?
     let platform: RecipePlatform?
     var size: CGFloat = 48
+    /// False for a meal made in the app (no source video).
+    var isRecipe = true
 
     var body: some View {
         Group {
@@ -187,7 +122,7 @@ struct RecipeThumbnail: View {
             } else {
                 ZStack {
                     Theme.mint
-                    Image(systemName: platform == .web ? "globe" : "play.rectangle.fill").foregroundStyle(Theme.fern)
+                    Image(systemName: !isRecipe ? "fork.knife" : platform == .web ? "globe" : "play.rectangle.fill").foregroundStyle(Theme.fern)
                 }
             }
         }

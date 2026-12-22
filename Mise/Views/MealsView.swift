@@ -7,6 +7,8 @@ struct MealsView: View {
     @Environment(ToastCenter.self) private var toast
     @Query(sort: \Meal.name) private var meals: [Meal]
     @Query private var fridge: [FridgeItem]
+    @Query private var cache: [MatchKey]
+    @Query private var never: [NeverMatch]
 
     @State private var ideas: [AIMealIdeas.Idea] = []
     @State private var busy = false
@@ -14,86 +16,43 @@ struct MealsView: View {
     @State private var newMeal = false
     @State private var savingRecipe = false
     @State private var fixingImport: RecipeImport?
-    @State private var sortByRank = false
+    @State private var searchText = ""
+    @State private var filters = RecipeFilters()
+    @State private var filterSheet: RecipeFilterSheet?
 
-    private var ranked: [MealSuggestion] {
-        MealRanker.rank(meals: meals, fridge: fridge, liked: settings.likedFoods.map(\.name), mode: settings.goalMode)
+    private var engine: RecipeSearch {
+        RecipeSearch(meals: meals, kitchen: fridge, index: MatchIndex(cache: cache, never: never))
     }
-
-    private var savedSorted: [Meal] {
-        if sortByRank {
-            return ranked.map(\.meal).filter { !$0.isSavedRecipe }
-        }
-        return meals.filter { !$0.isSavedRecipe }.sorted { ($0.loved ? 0 : 1, $0.name) < ($1.loved ? 0 : 1, $1.name) }
-    }
-    private var savedRecipes: [Meal] {
-        if sortByRank {
-            return ranked.map(\.meal).filter(\.isSavedRecipe)
-        }
-        return meals.filter(\.isSavedRecipe).sorted { $0.createdAt > $1.createdAt }
-    }
+    private var hasText: Bool { !searchText.trimmingCharacters(in: .whitespaces).isEmpty }
+    private var searching: Bool { hasText || filters.narrows }
 
     var body: some View {
-        NavigationStack {
+        let engine = self.engine
+        let hits = engine.run(text: searchText, filters: filters)
+        return NavigationStack {
             List {
-                if busy || !ideas.isEmpty {
+                if !meals.isEmpty {
                     Section {
-                        if busy {
-                            HStack(spacing: 10) {
-                                ProgressView()
-                                Text("Finding meal ideas…").foregroundStyle(.secondary)
-                            }
-                        }
-                        ForEach(ideas) { idea in
-                            NavigationLink(value: idea.name) {
-                                mealLine(idea.name, kcal: ideaPerServing(idea).kcal, loved: false, estimate: false)
-                            }
-                        }
-                    } header: { SectionTitle("Ideas") }
+                        RecipeFilterBar(filters: $filters) { filterSheet = $0 }
+                    }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 }
 
-                SavedRecipesSection(
-                    recipes: savedRecipes,
-                    fixing: $fixingImport,
-                    ideasBusy: busy,
-                    onPasteLink: { savingRecipe = true },
-                    onSuggestIdeas: { picked in Task { await suggest(focus: picked) } }
-                )
-
-                Section {
-                    if savedSorted.isEmpty {
-                        Label("Tap + to save a meal", systemImage: "fork.knife").font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    ForEach(savedSorted) { meal in
-                        NavigationLink(value: meal) {
-                            mealLine(meal.name, kcal: meal.perServing.kcal, loved: meal.loved, estimate: meal.hasEstimates)
-                        }
-                        .swipeActions {
-                            Button("Ate it") { toast.show(Journal.logMeal(meal, day: .now, context: context)) }.tint(Theme.fern)
-                            Button { meal.loved.toggle() } label: { Image(systemName: meal.loved ? "heart.slash" : "heart") }.tint(Theme.pistachio)
-                        }
-                    }
-                    .onDelete { idx in
-                        let list = savedSorted
-                        for i in idx { context.delete(list[i]) }
-                        try? context.save()
-                    }
-                } header: { SectionTitle("My meals", count: savedSorted.isEmpty ? nil : savedSorted.count) }
+                if searching {
+                    results(hits, engine: engine)
+                } else {
+                    browse(hits)
+                }
             }
             .listSectionSpacing(14)
             .themedBackground()
             .navigationTitle("Meals")
+            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: "Recipe, ingredient or “30g protein”")
+            .textInputAutocapitalization(.never)
             .toolbar {
-                ToolbarItemGroup(placement: .primaryAction) {
-                    if !meals.isEmpty {
-                        Button {
-                            withAnimation { sortByRank.toggle() }
-                        } label: {
-                            Image(systemName: sortByRank ? "arrow.up.arrow.down.circle.fill" : "arrow.up.arrow.down")
-                                .foregroundStyle(sortByRank ? Theme.fern : .primary)
-                        }
-                        .accessibilityLabel(sortByRank ? "Reset meal sort" : "Sort by Cook next")
-                    }
+                ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Button("New meal", systemImage: "fork.knife") { newMeal = true }
                         Button("Save recipe from link", systemImage: "link") { savingRecipe = true }
@@ -108,9 +67,137 @@ struct MealsView: View {
             .sheet(isPresented: $newMeal) { NavigationStack { MealEditorView(meal: nil) } }
             .sheet(isPresented: $savingRecipe) { NavigationStack { SaveRecipeSheet(job: nil) } }
             .sheet(item: $fixingImport) { job in NavigationStack { SaveRecipeSheet(job: job) } }
+            .sheet(item: $filterSheet) { which in filterSheetView(which, engine: engine) }
             .alert("Something went wrong", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(errorText ?? "") }
+        }
+    }
+
+    // MARK: Browsing (nothing typed or filtered)
+
+    @ViewBuilder
+    private func browse(_ hits: [RecipeSearch.Hit]) -> some View {
+        if busy || !ideas.isEmpty {
+            Section {
+                if busy {
+                    HStack(spacing: 10) {
+                        ProgressView()
+                        Text("Finding meal ideas…").foregroundStyle(.secondary)
+                    }
+                }
+                ForEach(ideas) { idea in
+                    NavigationLink(value: idea.name) {
+                        mealLine(idea.name, kcal: ideaPerServing(idea).kcal, loved: false, estimate: false)
+                    }
+                }
+            } header: { SectionTitle("Ideas") }
+        }
+
+        SavedRecipesSection(
+            hits: hits.filter(\.meal.isSavedRecipe),
+            fixing: $fixingImport,
+            ideasBusy: busy,
+            onPasteLink: { savingRecipe = true },
+            onSuggestIdeas: { picked in Task { await suggest(focus: picked) } }
+        )
+
+        let mine = hits.filter { !$0.meal.isSavedRecipe }
+        Section {
+            if mine.isEmpty {
+                Label("Tap + to save a meal", systemImage: "fork.knife").font(.subheadline).foregroundStyle(.secondary)
+            }
+            ForEach(mine) { hit in
+                NavigationLink(value: hit.meal) {
+                    mealLine(hit.meal.name, kcal: hit.meal.perServing.kcal, loved: hit.meal.loved, estimate: hit.meal.hasEstimates)
+                }
+                .swipeActions { mealSwipes(hit.meal) }
+            }
+            .onDelete { idx in
+                for i in idx { context.delete(mine[i].meal) }
+                try? context.save()
+            }
+        } header: { SectionTitle("My meals", count: mine.isEmpty ? nil : mine.count) }
+    }
+
+    // MARK: Searching
+
+    @ViewBuilder
+    private func results(_ hits: [RecipeSearch.Hit], engine: RecipeSearch) -> some View {
+        let suggestions = hasText ? engine.ingredientSuggestions(for: searchText).filter { !filters.has($0.pick) } : []
+        if !suggestions.isEmpty {
+            Section {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        Text("Only with").font(.caption).foregroundStyle(.secondary)
+                        ForEach(suggestions, id: \.pick.id) { s in
+                            Chip(text: "\(s.pick.name.lowercased()) · \(s.count)", systemImage: "plus") { adopt(s.pick) }
+                                .accessibilityIdentifier("suggest.\(s.pick.name.lowercased())")
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+            }
+            .listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
+            .listRowBackground(Color.clear)
+        }
+
+        Section {
+            if hits.isEmpty {
+                NoRecipesRow(filters: filters, hasText: hasText,
+                             onMatchAny: { withAnimation(.snappy) { filters.matchAll = false } },
+                             onClear: { withAnimation(.snappy) { searchText = ""; filters = RecipeFilters(sort: filters.sort) } })
+            }
+            ForEach(hits) { hit in
+                NavigationLink(value: hit.meal) { RecipeRow(hit: hit, showMatches: true) }
+                    .swipeActions { mealSwipes(hit.meal) }
+            }
+        } header: {
+            SectionTitle(resultsTitle(hits.count))
+                .accessibilityIdentifier("resultsHeader")
+        }
+    }
+
+    /// "3 recipes · ≤ 500 kcal · ≥ 30 g protein": numbers read from the search box are said back.
+    private func resultsTitle(_ n: Int) -> String {
+        let understood = RecipeQueryParser.parse(searchText).understood
+        return ([n == 1 ? "1 recipe" : "\(n) recipes"] + understood).joined(separator: " · ")
+    }
+
+    /// A typed food becomes an ingredient filter; numbers typed in the box move to the calorie and protein filters.
+    private func adopt(_ pick: IngredientPick) {
+        let parsed = RecipeQueryParser.parse(searchText)
+        let pickWords = TextNorm.tokens(pick.name + " " + engine.index.key(for: pick.name))
+        let rest = parsed.terms.filter { t in !pickWords.contains { $0 == t || $0.hasPrefix(t) } }
+        withAnimation(.snappy) {
+            filters.kcal = filters.kcal.intersect(parsed.kcal)
+            filters.protein = filters.protein.intersect(parsed.protein)
+            if !filters.has(pick) { filters.ingredients.append(pick) }
+            searchText = rest.joined(separator: " ")
+        }
+    }
+
+    @ViewBuilder
+    private func mealSwipes(_ meal: Meal) -> some View {
+        Button("Ate it") { toast.show(Journal.logMeal(meal, day: .now, context: context)) }.tint(Theme.fern)
+        Button { meal.loved.toggle() } label: { Image(systemName: meal.loved ? "heart.slash" : "heart") }.tint(Theme.pistachio)
+    }
+
+    @ViewBuilder
+    private func filterSheetView(_ which: RecipeFilterSheet, engine: RecipeSearch) -> some View {
+        switch which {
+        case .ingredients:
+            IngredientFilterSheet(filters: $filters, search: engine, text: searchText)
+        case .calories:
+            NutrientRangeSheet(title: "Calories", unit: "kcal", presets: NutrientRangeSheet.caloriePresets, range: $filters.kcal) { r in
+                var f = filters; f.kcal = r
+                return engine.count(text: searchText, filters: f)
+            }
+        case .protein:
+            NutrientRangeSheet(title: "Protein", unit: "g", presets: NutrientRangeSheet.proteinPresets, range: $filters.protein) { r in
+                var f = filters; f.protein = r
+                return engine.count(text: searchText, filters: f)
+            }
         }
     }
 

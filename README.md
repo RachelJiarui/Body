@@ -23,7 +23,13 @@ A small iPhone app for logging food, keeping track of what's in the fridge, and 
 ### Saved Recipes (from TikTok, Instagram and recipe sites)
 In TikTok or Instagram tap **Share → Body** (the first time, you may need to find Body under **More** in the share sheet). You can also tap **+ → Save recipe from link** in Meals and paste a link. The next time Body is open, the recipe appears under **Meals → Saved Recipes** with its ingredients and amounts, servings, numbered steps, nutrition, a thumbnail and a link back to the video. Guessed amounts and servings are marked with "~".
 
-Switch Saved Recipes from **Newest** to **What I have** to order them by how much of each recipe is already in your Food tab (fridge, pantry, spices & sauces). Each row then shows "Have 5 of 7 · need cream, basil", or "Have everything". This runs offline and costs nothing, and the order updates as your Food tab changes.
+Saved Recipes are ordered by how much of each recipe is already in your Food tab (fridge, pantry, spices & sauces). Each row shows "Have 5 of 7 · need cream, basil", or "Have everything". This runs offline and costs nothing, and the order updates as your Food tab changes.
+
+**Searching recipes.** The search bar at the top of Meals looks through saved recipes and your own meals at once, by name and by ingredient. It handles partial words ("chick"), small typos ("tikka masla") and UK/US names ("prawns" finds shrimp). Numbers in the search are read as limits per serving: "chicken under 500 cal 30g protein", "400-600 cal", "high protein". The results header repeats what it understood ("3 recipes · ≤ 500 kcal · ≥ 30 g protein"). Under the search bar:
+- **Sort**: Best match (search relevance, then what you have), Most protein, Fewest calories, Most protein per calorie, A–Z.
+- **Ingredients**: pick foods from your Food tab, from your recipes, or any food. Each shows how many recipes use it. Choose "Has all of these" or "Has any". Foods are compared by matching key, so "chicken" finds chicken thighs but not chicken broth.
+- **Calories** and **Protein**: quick ranges or your own min/max, with a live "Show N recipes" count.
+While you type, "Only with …" chips turn a typed food into an ingredient filter. Each result says which ingredients matched ("With salmon · have 2 of 5").
 
 On a recipe, each ingredient shows whether you have it: ✓ you have it (with "You have: 10% Lean Beef" when your item's name differs), ≈ something similar (cherry vs Roma tomatoes), or ○ not in Food. The ingredient text itself is always shown exactly as saved.
 
